@@ -3,38 +3,25 @@ import { parseEnv } from './env.js';
 
 const DATABASE_URL = 'postgresql://user:password@localhost:5432/estock';
 
-const required = {
-  DATABASE_URL,
-  WEB_ORIGIN: 'https://app.example.test',
-  SMTP_URL: 'smtp://mail.example.test:587',
-  MAIL_FROM: 'E-Stock <no-reply@example.test>',
-};
-
 describe('parseEnv', () => {
   it('applies safe defaults', () => {
-    expect(parseEnv(required)).toEqual({
+    expect(parseEnv({ DATABASE_URL })).toEqual({
       API_PORT: 3000,
       LOG_LEVEL: 'info',
       LOG_FORMAT: 'json',
-      COOKIE_SECURE: true,
-      TRUSTED_PROXY_COUNT: 0,
-      ...required,
+      DATABASE_URL,
     });
   });
 
   it('converts the port to a number', () => {
-    expect(parseEnv({ ...required, API_PORT: '4000' }).API_PORT).toBe(4000);
+    expect(parseEnv({ DATABASE_URL, API_PORT: '4000' }).API_PORT).toBe(4000);
   });
 
   it.each([
-    ['a missing database URL', { ...required, DATABASE_URL: undefined }],
-    [
-      'a database URL for another product',
-      { ...required, DATABASE_URL: 'mysql://localhost/estock' },
-    ],
-    ['a port out of range', { ...required, API_PORT: '70000' }],
-    ['a web address without a scheme', { ...required, WEB_ORIGIN: 'app.example.test' }],
-    ['an unknown log level', { ...required, LOG_LEVEL: 'loud' }],
+    ['a missing database URL', {}],
+    ['a database URL for another product', { DATABASE_URL: 'mysql://localhost/estock' }],
+    ['a port out of range', { DATABASE_URL, API_PORT: '70000' }],
+    ['an unknown log level', { DATABASE_URL, LOG_LEVEL: 'loud' }],
   ])('rejects %s', (_case, input) => {
     expect(() => parseEnv(input)).toThrow('The environment settings are not valid.');
   });

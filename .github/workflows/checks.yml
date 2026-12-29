@@ -30,11 +30,6 @@ jobs:
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
-      mail:
-        image: axllent/mailpit:v1.35
-        ports:
-          - 1025:1025
-          - 8025:8025
     env:
       DATABASE_URL: postgresql://estock:ci-only@localhost:5432/estock
       TEST_DATABASE_URL: postgresql://estock:ci-only@localhost:5432/estock_test

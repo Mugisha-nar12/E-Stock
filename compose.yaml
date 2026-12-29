@@ -18,13 +18,5 @@ services:
       timeout: 5s
       retries: 10
 
-  # Catches every email that the app sends, so none reaches a real address.
-  mail:
-    image: axllent/mailpit:v1.35
-    restart: unless-stopped
-    ports:
-      - '127.0.0.1:1025:1025'
-      - '127.0.0.1:8025:8025'
-
 volumes:
   database-data:

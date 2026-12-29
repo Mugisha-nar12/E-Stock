@@ -4,15 +4,13 @@ import type { NestExpressApplication } from '@nestjs/platform-express';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { z } from 'zod';
-import { Public } from '../src/modules/auth/access.decorators.js';
-import { createTestApp, WEB_ORIGIN } from './create-test-app.js';
+import { createTestApp } from './create-test-app.js';
 
 const orderSchema = z.object({
   lines: z.array(z.object({ quantity: z.number().positive('Enter a quantity above zero.') })),
 });
 
 @Controller('test-errors')
-@Public()
 class TestErrorsController {
   @Get('unexpected')
   unexpected(): never {
@@ -72,7 +70,6 @@ describe('API error responses', () => {
   it('names each invalid field', async () => {
     const response = await request(app.getHttpServer())
       .post('/api/test-errors/orders')
-      .set('Origin', WEB_ORIGIN)
       .send({ lines: [{ quantity: 1 }, { quantity: 0 }] })
       .expect(422);
 
@@ -85,7 +82,6 @@ describe('API error responses', () => {
   it('accepts valid input', async () => {
     await request(app.getHttpServer())
       .post('/api/test-errors/orders')
-      .set('Origin', WEB_ORIGIN)
       .send({ lines: [{ quantity: 1 }] })
       .expect(201);
   });
@@ -93,7 +89,6 @@ describe('API error responses', () => {
   it('answers malformed JSON with a client error', async () => {
     const response = await request(app.getHttpServer())
       .post('/api/test-errors/orders')
-      .set('Origin', WEB_ORIGIN)
       .set('Content-Type', 'application/json')
       .send('{not json')
       .expect(400);

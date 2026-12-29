@@ -10,17 +10,6 @@ export const apiErrorCodeSchema = z.enum([
   'TOO_MANY_REQUESTS',
   'SERVICE_UNAVAILABLE',
   'INTERNAL_ERROR',
-  // Specific business problems. The web app has its own text for each code.
-  'ORIGIN_NOT_ALLOWED',
-  'INVALID_CREDENTIALS',
-  'WRONG_PASSWORD',
-  'LINK_INVALID',
-  'ACCOUNT_EXISTS',
-  'INVITATION_EMAIL_MISMATCH',
-  'INVITATION_OPEN',
-  'ALREADY_MEMBER',
-  'NO_ACTIVE_COMPANY',
-  'LAST_OWNER',
 ]);
 
 export type ApiErrorCode = z.infer<typeof apiErrorCodeSchema>;

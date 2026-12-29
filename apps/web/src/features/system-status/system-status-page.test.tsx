@@ -16,49 +16,49 @@ function stubFetch() {
   return fetchMock;
 }
 
-async function services() {
-  return within(await screen.findByRole('region', { name: 'Services' }));
+function services() {
+  return within(screen.getByRole('region', { name: 'Services' }));
 }
 
 describe('SystemStatusPage', () => {
-  it('shows a loading state until the server answers', async () => {
+  it('shows a loading state until the server answers', () => {
     stubFetch().mockReturnValue(new Promise(() => undefined));
-    renderApp('/status');
+    renderApp();
 
-    expect(await screen.findByText('Checking services')).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('Checking services');
   });
 
   it('shows both services as working', async () => {
     stubFetch().mockResolvedValue(Response.json(healthy));
-    renderApp('/status');
+    renderApp();
 
-    expect(await (await services()).findAllByText('Working')).toHaveLength(2);
+    expect(await services().findAllByText('Working')).toHaveLength(2);
   });
 
   it('shows the database as unavailable when the API reports it', async () => {
     const degraded: HealthResponse = { ...healthy, status: 'degraded', database: 'down' };
     stubFetch().mockResolvedValue(Response.json(degraded, { status: 503 }));
-    renderApp('/status');
+    renderApp();
 
-    expect(await (await services()).findByText('Not available')).toBeInTheDocument();
-    expect((await services()).getByText('Working')).toBeInTheDocument();
+    expect(await services().findByText('Not available')).toBeInTheDocument();
+    expect(services().getByText('Working')).toBeInTheDocument();
   });
 
   it('explains when the server cannot be reached, and recovers on a new check', async () => {
     const fetchMock = stubFetch().mockRejectedValueOnce(new TypeError('Failed to fetch'));
-    renderApp('/status');
+    renderApp();
     expect(await screen.findByRole('alert')).toHaveTextContent('The server cannot be reached');
 
     fetchMock.mockResolvedValue(Response.json(healthy));
     await userEvent.click(screen.getByRole('button', { name: 'Check again' }));
 
-    expect(await (await services()).findAllByText('Working')).toHaveLength(2);
+    expect(await services().findAllByText('Working')).toHaveLength(2);
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
   it('treats a gateway error page as an unavailable server', async () => {
     stubFetch().mockResolvedValue(new Response('<h1>Bad gateway</h1>', { status: 502 }));
-    renderApp('/status');
+    renderApp();
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'The server is not available right now.',

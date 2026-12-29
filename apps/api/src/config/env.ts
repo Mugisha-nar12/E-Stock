@@ -5,14 +5,6 @@ export const envSchema = z.object({
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
   LOG_FORMAT: z.enum(['json', 'pretty']).default('json'),
   DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
-  /** Address of the web app. Links in emails use it, and changes are accepted only from it. */
-  WEB_ORIGIN: z.url({ protocol: /^https?$/ }).transform((value) => new URL(value).origin),
-  /** Browsers send a secure cookie only over HTTPS. Turn this off only for local development. */
-  COOKIE_SECURE: z.stringbool().default(true),
-  /** How many proxies stand in front of the API. Needed to see the real address of a visitor. */
-  TRUSTED_PROXY_COUNT: z.coerce.number().int().min(0).default(0),
-  SMTP_URL: z.url({ protocol: /^smtps?$/ }),
-  MAIL_FROM: z.string().min(1),
 });
 
 export type Env = z.infer<typeof envSchema>;
