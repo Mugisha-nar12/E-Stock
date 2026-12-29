@@ -4,6 +4,8 @@ import { createLoggerOptions } from './common/logger.options.js';
 import { EnvModule } from './config/env.module.js';
 import type { Env } from './config/env.js';
 import { DatabaseModule } from './database/database.module.js';
+import { AuthModule } from './modules/auth/auth.module.js';
+import { CompaniesModule } from './modules/companies/companies.module.js';
 import { HealthModule } from './modules/health/health.module.js';
 
 @Module({})
@@ -15,6 +17,8 @@ export class AppModule {
         EnvModule.register(env),
         LoggerModule.forRoot(createLoggerOptions(env)),
         DatabaseModule,
+        AuthModule,
+        CompaniesModule,
         HealthModule,
       ],
     };

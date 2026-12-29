@@ -3,11 +3,12 @@ import type { ComponentProps } from 'react';
 import { cn } from '@/lib/cn';
 
 const badgeVariants = cva(
-  'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-sm font-medium [&_svg]:size-4',
+  'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-sm font-medium whitespace-nowrap [&_svg]:size-4',
   {
     variants: {
       tone: {
         success: 'bg-success-soft text-success',
+        neutral: 'bg-canvas text-ink-muted',
         danger: 'bg-danger-soft text-danger',
       },
     },

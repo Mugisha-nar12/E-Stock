@@ -16,6 +16,18 @@ export default defineConfig(({ mode }) => {
     resolve: { alias: { '@': resolve(import.meta.dirname, 'src') } },
     server: { port: 5173, strictPort: true, proxy },
     preview: { port: 4173, strictPort: true, proxy },
+    build: {
+      rolldownOptions: {
+        output: {
+          codeSplitting: {
+            // Changes rarely, so browsers can keep it between releases of the app.
+            groups: [
+              { name: 'react', test: /node_modules[\\/](react|react-dom|react-router)[\\/]/ },
+            ],
+          },
+        },
+      },
+    },
     test: {
       environment: 'jsdom',
       include: ['src/**/*.test.{ts,tsx}'],

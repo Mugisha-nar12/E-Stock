@@ -1,16 +1,88 @@
-import type { RouteObject } from 'react-router';
-import { SystemStatusPage } from '@/features/system-status/system-status-page';
+import type { ComponentType } from 'react';
+import { Navigate, type RouteObject } from 'react-router';
+import { Loading } from '@/components/ui/loading';
+import { RequireCompany, RequireSession, VisitorsOnly } from '@/features/session/session-routes';
 import { AppLayout } from './app-layout';
 import { NotFoundPage } from './not-found-page';
+import { PublicLayout } from './public-layout';
+import { Root } from './root';
 import { RouteError } from './route-error';
+
+/** A page whose code is downloaded when it is first opened. */
+function page(path: string, load: () => Promise<ComponentType>): RouteObject {
+  return { path, lazy: async () => ({ Component: await load() }) };
+}
+
+const visitorPages = [
+  page('sign-in', async () => (await import('@/features/auth/sign-in-page')).SignInPage),
+  page('sign-up', async () => (await import('@/features/auth/sign-up-page')).SignUpPage),
+  page(
+    'forgot-password',
+    async () => (await import('@/features/auth/forgot-password-page')).ForgotPasswordPage,
+  ),
+];
+
+const publicPages = [
+  page(
+    'sign-up/complete',
+    async () => (await import('@/features/auth/complete-sign-up-page')).CompleteSignUpPage,
+  ),
+  page(
+    'reset-password',
+    async () => (await import('@/features/auth/reset-password-page')).ResetPasswordPage,
+  ),
+  page('invitation', async () => (await import('@/features/auth/invitation-page')).InvitationPage),
+  page(
+    'status',
+    async () => (await import('@/features/system-status/system-status-page')).SystemStatusPage,
+  ),
+];
+
+const accountPages = [
+  page('account', async () => (await import('@/features/account/account-page')).AccountPage),
+  page(
+    'companies',
+    async () => (await import('@/features/companies/companies-page')).CompaniesPage,
+  ),
+  page(
+    'companies/new',
+    async () => (await import('@/features/companies/new-company-page')).NewCompanyPage,
+  ),
+];
+
+const companyPages = [
+  { index: true, element: <Navigate to="/company" replace /> },
+  page('company', async () => (await import('@/features/companies/company-page')).CompanyPage),
+  page('users', async () => (await import('@/features/users/users-page')).UsersPage),
+];
 
 export const routes: RouteObject[] = [
   {
-    element: <AppLayout />,
+    element: <Root />,
     errorElement: <RouteError />,
+    hydrateFallbackElement: (
+      <div className="mx-auto max-w-lg p-4 sm:p-8">
+        <Loading />
+      </div>
+    ),
     children: [
-      { index: true, element: <SystemStatusPage /> },
-      { path: '*', element: <NotFoundPage /> },
+      {
+        element: <PublicLayout />,
+        children: [
+          { element: <VisitorsOnly />, children: visitorPages },
+          ...publicPages,
+          { path: '*', element: <NotFoundPage /> },
+        ],
+      },
+      {
+        element: <RequireSession />,
+        children: [
+          {
+            element: <AppLayout />,
+            children: [...accountPages, { element: <RequireCompany />, children: companyPages }],
+          },
+        ],
+      },
     ],
   },
 ];

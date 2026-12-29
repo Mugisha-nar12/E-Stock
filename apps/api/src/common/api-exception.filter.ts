@@ -8,6 +8,7 @@ import {
   type ExceptionFilter,
 } from '@nestjs/common';
 import type { Request, Response } from 'express';
+import { AppException } from './app.exception.js';
 import { ValidationFailedException } from './validation.js';
 
 const CODE_BY_STATUS: Partial<Record<number, ApiErrorCode>> = {
@@ -46,7 +47,7 @@ export class ApiExceptionFilter implements ExceptionFilter {
       exception instanceof HttpException ? exception.getStatus() : HttpStatus.INTERNAL_SERVER_ERROR;
     const body: ApiErrorResponse = {
       error: {
-        code: errorCodeFor(status),
+        code: exception instanceof AppException ? exception.code : errorCodeFor(status),
         message:
           exception instanceof HttpException
             ? exception.message

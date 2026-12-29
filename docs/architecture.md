@@ -8,7 +8,7 @@ One web app calls one REST API, which uses one PostgreSQL database.
 - **Contracts** (`packages/contracts`): Zod schemas for requests and responses. Both sides import them,
   so a rule is written once.
 - **API** (`apps/api`): grouped by business feature under `src/modules`. In each module the
-  controller handles HTTP, the service holds business rules, and the repository holds queries.
+  controller handles HTTP and the service holds business rules, queries and transactions.
 - **Database**: enforces what must always be true, through constraints and transactions.
 
 ## Rules every stage follows
@@ -19,6 +19,43 @@ One web app calls one REST API, which uses one PostgreSQL database.
 - Stock changes and their movements are saved in one transaction, and movements are never edited.
 - Quantities and money use `numeric` columns and travel as strings in JSON.
 - The database changes only through committed Prisma migrations.
+
+## Accounts and sessions
+
+- An account exists only after its owner has opened a link sent to the email address. Nobody can
+  reserve someone else's address.
+- Passwords are stored as Argon2id hashes. Cookies and links hold random values, and the database
+  stores only their SHA-256 hashes.
+- A session ends after 7 days without use, and after 30 days at most. Changing a password ends the
+  other sessions. Resetting it ends all of them.
+- Sign-up and password reset answer the same way whether or not the address has an account.
+- The session cookie cannot be read by scripts. The API also refuses changes whose `Origin` is not
+  `WEB_ORIGIN`, so other websites cannot use the cookie.
+- Requests that check a password or send an email are limited. The counts are in memory, so move
+  them to a shared store before running more than one copy of the API.
+
+## Access
+
+`SessionGuard` runs on every route. Each route must say who may call it, with `@Public()`,
+`@SignedIn()` or `@RequirePermission(...)`. A route that says nothing is refused.
+
+The guard reads the membership again on every request, so a new role or removed access applies at
+once. Services take the company ID from that membership and use it in every query. Something that
+belongs to another company is reported as not found.
+
+| Permission       | Owner | Manager | Employee |
+| ---------------- | ----- | ------- | -------- |
+| `company.view`   | Yes   | Yes     | Yes      |
+| `company.update` | Yes   | No      | No       |
+| `members.manage` | Yes   | No      | No       |
+
+The table is defined in `packages/contracts/src/permissions.ts`. A company always keeps at least one
+active Owner.
+
+## Audit record
+
+`AuditService` saves sensitive actions in the same transaction as the change. A database trigger
+refuses to change or delete the records.
 
 ## Settings
 
@@ -35,7 +72,7 @@ Every failed request returns the same shape, defined in `packages/contracts/src/
   "error": {
     "code": "VALIDATION_FAILED",
     "message": "Some fields are not valid.",
-    "details": [{ "path": "lines.0.quantity", "message": "Enter a quantity above zero." }],
+    "details": [{ "path": "lines.0.quantity", "message": "validation.required" }],
     "requestId": "0b9f0c1e-7c39-4b7e-9d0f-2f1f6d3a5c11"
   }
 }
@@ -43,6 +80,9 @@ Every failed request returns the same shape, defined in `packages/contracts/src/
 
 The request ID is also in the `X-Request-Id` header and the server log. Unexpected errors return a
 general message, and their cause appears only in the log.
+
+The web app shows its own text for each `code`. Schemas report field problems as text keys, such as
+`validation.required`. This keeps all visible text in the web app, ready for translation.
 
 ## Version choices
 
