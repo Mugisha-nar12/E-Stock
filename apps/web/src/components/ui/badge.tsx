@@ -1,0 +1,21 @@
+import { cva, type VariantProps } from 'class-variance-authority';
+import type { ComponentProps } from 'react';
+import { cn } from '@/lib/cn';
+
+const badgeVariants = cva(
+  'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-sm font-medium [&_svg]:size-4',
+  {
+    variants: {
+      tone: {
+        success: 'bg-success-soft text-success',
+        danger: 'bg-danger-soft text-danger',
+      },
+    },
+  },
+);
+
+type BadgeProps = ComponentProps<'span'> & Required<VariantProps<typeof badgeVariants>>;
+
+export function Badge({ className, tone, ...props }: BadgeProps) {
+  return <span className={cn(badgeVariants({ tone }), className)} {...props} />;
+}
