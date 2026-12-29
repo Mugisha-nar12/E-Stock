@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PageHeader } from '@/components/page-header';
 import { ErrorNotice } from '@/components/ui/error-notice';
+import { NoAccess } from '@/components/ui/no-access';
 import { SuccessNotice } from '@/components/ui/success-notice';
 import { useActiveCompany, usePermission } from '@/features/session/use-session';
 import { InvitationsSection } from './invitations-section';
@@ -15,13 +16,7 @@ interface Result {
 }
 
 export function UsersPage() {
-  const { t } = useTranslation();
-  const canManage = usePermission('members.manage');
-  return canManage ? (
-    <ManageUsers />
-  ) : (
-    <PageHeader title={t('users.noAccessTitle')} description={t('users.noAccess')} />
-  );
+  return usePermission('members.manage') ? <ManageUsers /> : <NoAccess />;
 }
 
 function ManageUsers() {

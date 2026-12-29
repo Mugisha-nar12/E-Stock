@@ -8,7 +8,7 @@ import { Loading } from '@/components/ui/loading';
 import { SuccessNotice } from '@/components/ui/success-notice';
 import { useActiveCompany, usePermission } from '@/features/session/use-session';
 import { apiGet, apiSend } from '@/lib/api-client';
-import { sessionQueryKey } from '@/lib/query-client';
+import { sessionQueryKey } from '@/lib/query-keys';
 import { CompanyForm } from './company-form';
 
 const companyQueryKey = ['company'] as const;
@@ -86,7 +86,7 @@ function CompanyDetails({ company }: { company: Company }) {
         {detailFields.map((field) => (
           <div key={field}>
             <dt className="text-sm text-ink-muted">{t(`company.${field}`)}</dt>
-            <dd className="font-medium wrap-anywhere">{company[field] ?? t('company.notGiven')}</dd>
+            <dd className="font-medium wrap-anywhere">{company[field] ?? t('common.notGiven')}</dd>
           </div>
         ))}
       </dl>

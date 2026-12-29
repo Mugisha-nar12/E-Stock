@@ -16,7 +16,7 @@ import { Card } from '@/components/ui/card';
 import { SuccessNotice } from '@/components/ui/success-notice';
 import { useSession } from '@/features/session/use-session';
 import { apiSend, noContent } from '@/lib/api-client';
-import { sessionQueryKey } from '@/lib/query-client';
+import { sessionQueryKey } from '@/lib/query-keys';
 
 export function AccountPage() {
   const { t } = useTranslation();

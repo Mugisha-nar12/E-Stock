@@ -1,8 +1,13 @@
 export * from './account.js';
 export * from './api-error.js';
 export * from './auth.js';
+export * from './category.js';
 export * from './company.js';
 export * from './health.js';
+export * from './location.js';
 export * from './members.js';
+export * from './page.js';
 export * from './permissions.js';
+export * from './product.js';
+export { recordStatusSchema, type RecordStatus } from './fields.js';
 export * from './validation-messages.js';

@@ -74,7 +74,7 @@ describe('access to pages', () => {
     stubApi({ 'GET /auth/session': () => Response.json(createSession('MANAGER')) });
     renderApp('/users');
 
-    expect(await screen.findByText('Only an Owner can manage users.')).toBeInTheDocument();
+    expect(await screen.findByText('Your role does not allow this.')).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Users' })).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Company' })).toBeInTheDocument();
   });

@@ -47,7 +47,8 @@ export type CompanyAccess = z.infer<typeof companyAccessSchema>;
 /** Who is signed in, the company they are working in, and the companies they may switch to. */
 export const currentSessionSchema = z.object({
   user: z.object({ id: z.uuid(), fullName: z.string(), email: z.string() }),
-  activeCompany: companyAccessSchema.nullable(),
+  /** Every amount in the company uses its currency. */
+  activeCompany: companyAccessSchema.extend({ currency: z.string() }).nullable(),
   companies: z.array(companyAccessSchema),
 });
 export type CurrentSession = z.infer<typeof currentSessionSchema>;

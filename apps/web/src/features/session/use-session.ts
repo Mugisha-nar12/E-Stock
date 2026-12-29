@@ -1,7 +1,6 @@
 import {
   currentSessionSchema,
   roleHasPermission,
-  type CompanyAccess,
   type CurrentSession,
   type Permission,
 } from '@e-stock/contracts';
@@ -9,7 +8,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { createContext, use } from 'react';
 import { useNavigate } from 'react-router';
 import { ApiError, apiGet } from '@/lib/api-client';
-import { sessionQueryKey } from '@/lib/query-client';
+import { sessionQueryKey } from '@/lib/query-keys';
 import { sessionChannel } from './session-channel';
 
 /** The session, or `null` for a visitor who is not signed in. */
@@ -62,7 +61,7 @@ export function useSession(): CurrentSession {
 }
 
 /** For pages inside `RequireCompany`. */
-export function useActiveCompany(): CompanyAccess {
+export function useActiveCompany(): NonNullable<CurrentSession['activeCompany']> {
   const { activeCompany } = useSession();
   if (!activeCompany) {
     throw new Error('This component needs RequireCompany above it.');

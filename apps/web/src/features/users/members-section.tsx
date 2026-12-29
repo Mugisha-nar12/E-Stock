@@ -43,7 +43,7 @@ export function MembersSection({ onUpdated }: { onUpdated: (name: string) => voi
             },
           ]}
           actions={{
-            header: t('users.actions'),
+            header: t('common.actions'),
             render: (member) => <EditMemberDialog member={member} onUpdated={onUpdated} />,
           }}
         />

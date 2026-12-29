@@ -11,4 +11,7 @@ export const validationMessages = {
   currency: 'validation.currency',
   timeZone: 'validation.timeZone',
   role: 'validation.role',
+  code: 'validation.code',
+  price: 'validation.price',
+  quantity: 'validation.quantity',
 } as const;

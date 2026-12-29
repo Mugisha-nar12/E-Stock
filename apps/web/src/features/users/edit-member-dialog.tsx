@@ -1,12 +1,14 @@
-import type { Member, Role } from '@e-stock/contracts';
-import { Pencil } from 'lucide-react';
+import { roleSeesAllLocations, type Location, type Member, type Role } from '@e-stock/contracts';
 import { useId, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { Form } from '@/components/form/form';
 import { RoleField } from '@/components/form/role-field';
-import { Button } from '@/components/ui/button';
 import { Dialog } from '@/components/ui/dialog';
+import { EditButton } from '@/components/ui/edit-button';
+import { LoadError } from '@/components/ui/load-error';
+import { Loading } from '@/components/ui/loading';
+import { useLocations } from '@/features/locations/locations-queries';
 import { useUpdateMember } from './users-queries';
 
 interface EditMemberDialogProps {
@@ -25,12 +27,7 @@ export function EditMemberDialog({ member, onUpdated }: EditMemberDialogProps) {
       description={t('users.editDescription')}
       isOpen={isOpen}
       onOpenChange={setIsOpen}
-      trigger={
-        <Button variant="secondary" aria-label={t('users.editNamed', { name })}>
-          <Pencil aria-hidden="true" className="size-4" />
-          {t('users.edit')}
-        </Button>
-      }
+      trigger={<EditButton name={name} />}
     >
       <EditMemberForm
         member={member}
@@ -43,17 +40,43 @@ export function EditMemberDialog({ member, onUpdated }: EditMemberDialogProps) {
   );
 }
 
-interface MemberFields {
+interface MemberValues {
   role: Role;
   hasAccess: boolean;
+  locationIds: string[];
 }
 
-function EditMemberForm({ member, onUpdated }: { member: Member; onUpdated: () => void }) {
+interface EditMemberFormProps {
+  member: Member;
+  onUpdated: () => void;
+}
+
+function EditMemberForm(props: EditMemberFormProps) {
+  const locations = useLocations();
+  // The locations must be there first, or the assigned ones would not be ticked.
+  if (locations.isPending) {
+    return <Loading />;
+  }
+  if (locations.isLoadingError) {
+    return <LoadError error={locations.error} onRetry={() => void locations.refetch()} />;
+  }
+  return <MemberFields {...props} locations={locations.data} />;
+}
+
+function MemberFields({
+  member,
+  onUpdated,
+  locations,
+}: EditMemberFormProps & { locations: Location[] }) {
   const { t } = useTranslation();
   const accessId = useId();
   const updateMember = useUpdateMember(member.id);
-  const { register, handleSubmit, control } = useForm<MemberFields>({
-    defaultValues: { role: member.role, hasAccess: member.status === 'ACTIVE' },
+  const { register, handleSubmit, control } = useForm<MemberValues>({
+    defaultValues: {
+      role: member.role,
+      hasAccess: member.status === 'ACTIVE',
+      locationIds: member.locationIds,
+    },
   });
   const selectedRole = useWatch({ control, name: 'role' });
 
@@ -62,14 +85,36 @@ function EditMemberForm({ member, onUpdated }: { member: Member; onUpdated: () =
       submitLabel={t('common.save')}
       isPending={updateMember.isPending}
       error={updateMember.error}
-      onSubmit={handleSubmit(({ role, hasAccess }) => {
+      onSubmit={handleSubmit(({ role, hasAccess, locationIds }) => {
         updateMember.mutate(
-          { role, status: hasAccess ? 'ACTIVE' : 'INACTIVE' },
+          { role, status: hasAccess ? 'ACTIVE' : 'INACTIVE', locationIds },
           { onSuccess: onUpdated },
         );
       })}
     >
       <RoleField selectedRole={selectedRole} {...register('role')} />
+      {!roleSeesAllLocations(selectedRole) && (
+        <fieldset>
+          <legend className="text-sm font-medium">{t('users.locations')}</legend>
+          <p className="text-sm text-ink-muted">
+            {t(locations.length > 0 ? 'users.locationsHint' : 'users.noLocations')}
+          </p>
+          {locations.map(({ id, name, status }) => (
+            <label key={id} className="flex min-h-11 items-center gap-3">
+              <input
+                type="checkbox"
+                value={id}
+                className="size-5 shrink-0 accent-primary"
+                {...register('locationIds')}
+              />
+              <span className="wrap-anywhere">
+                {name}
+                {status === 'INACTIVE' && ` (${t('recordStatus.INACTIVE')})`}
+              </span>
+            </label>
+          ))}
+        </fieldset>
+      )}
       <div>
         <label className="flex min-h-11 items-center gap-3 font-medium">
           <input

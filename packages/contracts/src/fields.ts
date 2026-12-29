@@ -44,4 +44,24 @@ export const currentPasswordField = z
 
 export const linkTokenField = z.string().min(1).max(100);
 
+export const recordStatusSchema = z.enum(['ACTIVE', 'INACTIVE']);
+export type RecordStatus = z.infer<typeof recordStatusSchema>;
+
+/** A short code such as a SKU. Upper and lower case count as the same, so it is stored in upper case. */
+export function codeField(maxLength: number) {
+  return requiredText(maxLength)
+    .toUpperCase()
+    .regex(/^[A-Z0-9][A-Z0-9._/-]*$/, validationMessages.code);
+}
+
+/**
+ * An amount of zero or more, as text. JavaScript numbers would round it.
+ * The digits before the point are limited to what the database column can hold.
+ */
+export function decimalField(options: { integerDigits: number; decimals: number; error: string }) {
+  const { integerDigits, decimals, error } = options;
+  const pattern = new RegExp(`^\\d{1,${String(integerDigits)}}(\\.\\d{1,${String(decimals)}})?$`);
+  return requiredText(integerDigits + decimals + 1).regex(pattern, error);
+}
+
 export const fullNameField = requiredText(120);

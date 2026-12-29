@@ -2,17 +2,30 @@ import type { Member, UpdateMember } from '@e-stock/contracts';
 import { HttpStatus, Injectable, NotFoundException } from '@nestjs/common';
 import { AppException } from '../../common/app.exception.js';
 import { PrismaService, type Database } from '../../database/prisma.service.js';
-import type { CompanyMembership, User } from '../../generated/prisma/client.js';
+import type { CompanyMembership, Prisma } from '../../generated/prisma/client.js';
+import { isForeignKeyViolation } from '../../database/errors.js';
 import { AuditService } from '../audit/audit.service.js';
 
-function toMember({ user, ...membership }: CompanyMembership & { user: User }): Member {
+const withUserAndLocations = {
+  user: true,
+  assignedLocations: { select: { locationId: true }, orderBy: { locationId: 'asc' } },
+} satisfies Prisma.CompanyMembershipInclude;
+
+type MemberRecord = Prisma.CompanyMembershipGetPayload<{ include: typeof withUserAndLocations }>;
+
+function toMember({ user, assignedLocations, ...membership }: MemberRecord): Member {
   return {
     id: membership.id,
     fullName: user.fullName,
     email: user.email,
     role: membership.role,
     status: membership.status,
+    locationIds: assignedLocations.map(({ locationId }) => locationId),
   };
+}
+
+function accessOf({ role, status, locationIds }: Member) {
+  return { role, status, locationIds };
 }
 
 function isActiveOwner({ role, status }: Pick<CompanyMembership, 'role' | 'status'>): boolean {
@@ -29,7 +42,7 @@ export class MembersService {
   async list(companyId: string): Promise<Member[]> {
     const memberships = await this.prisma.companyMembership.findMany({
       where: { companyId },
-      include: { user: true },
+      include: withUserAndLocations,
       orderBy: [{ status: 'asc' }, { user: { fullName: 'asc' } }],
     });
     return memberships.map(toMember);
@@ -39,7 +52,7 @@ export class MembersService {
     companyId: string,
     actorUserId: string,
     membershipId: string,
-    { role, status }: UpdateMember,
+    { role, status, locationIds }: UpdateMember,
   ): Promise<Member> {
     return this.prisma.$transaction(async (transaction) => {
       // One change at a time in each company, so two Owners cannot remove each other together.
@@ -47,6 +60,7 @@ export class MembersService {
 
       const current = await transaction.companyMembership.findUnique({
         where: { id: membershipId, companyId },
+        include: withUserAndLocations,
       });
       if (!current) {
         throw new NotFoundException('This user is not in your company.');
@@ -56,21 +70,50 @@ export class MembersService {
         await this.requireAnotherOwner(transaction, current);
       }
 
+      if (locationIds) {
+        await this.assignLocations(transaction, companyId, membershipId, locationIds);
+      }
       const updated = await transaction.companyMembership.update({
         where: { id: membershipId, companyId },
         data: next,
-        include: { user: true },
+        include: withUserAndLocations,
       });
+      const before = toMember(current);
+      const after = toMember(updated);
       await this.audit.record(transaction, {
         action: 'member.updated',
         actorUserId,
         companyId,
         entityType: 'membership',
         entityId: membershipId,
-        metadata: { before: { role: current.role, status: current.status }, after: next },
+        metadata: { before: accessOf(before), after: accessOf(after) },
       });
-      return toMember(updated);
+      return after;
     });
+  }
+
+  private async assignLocations(
+    database: Database,
+    companyId: string,
+    membershipId: string,
+    locationIds: string[],
+  ): Promise<void> {
+    await database.membershipLocation.deleteMany({ where: { companyId, membershipId } });
+    try {
+      await database.membershipLocation.createMany({
+        data: [...new Set(locationIds)].map((locationId) => ({
+          companyId,
+          membershipId,
+          locationId,
+        })),
+      });
+    } catch (error) {
+      // The foreign key includes the company, so another company's location is refused here.
+      if (isForeignKeyViolation(error)) {
+        throw new NotFoundException('A location is not in your company.');
+      }
+      throw error;
+    }
   }
 
   private async requireAnotherOwner(

@@ -12,13 +12,21 @@ export type AuditAction =
   | 'invitation.resent'
   | 'invitation.revoked'
   | 'member.joined'
-  | 'member.updated';
+  | 'member.updated'
+  | 'location.created'
+  | 'location.updated'
+  | 'category.created'
+  | 'category.updated'
+  | 'category.deleted'
+  | 'product.created'
+  | 'product.updated';
 
 interface AuditEntry {
   action: AuditAction;
   actorUserId: string;
   companyId?: string;
-  entityType: 'user' | 'company' | 'invitation' | 'membership';
+  entityType:
+    'user' | 'company' | 'invitation' | 'membership' | 'location' | 'category' | 'product';
   entityId: string;
   /** Never put passwords, tokens or other secrets here. */
   metadata?: Prisma.InputJsonObject;

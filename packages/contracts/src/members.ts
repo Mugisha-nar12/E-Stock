@@ -10,14 +10,20 @@ export const memberSchema = z.object({
   email: z.string(),
   role: roleSchema,
   status: memberStatusSchema,
+  /** The locations assigned to this person. Owners see all locations, so theirs do not matter. */
+  locationIds: z.array(z.uuid()),
 });
 export type Member = z.infer<typeof memberSchema>;
 export const memberListSchema = z.array(memberSchema);
 
 export const updateMemberSchema = z
-  .object({ role: roleSchema, status: memberStatusSchema })
+  .object({
+    role: roleSchema,
+    status: memberStatusSchema,
+    locationIds: z.array(z.uuid()).max(500),
+  })
   .partial()
-  .refine((change) => change.role !== undefined || change.status !== undefined);
+  .refine((change) => Object.values(change).some((value) => value !== undefined));
 export type UpdateMember = z.infer<typeof updateMemberSchema>;
 
 export const createInvitationSchema = z.object({ email: emailField, role: roleSchema });

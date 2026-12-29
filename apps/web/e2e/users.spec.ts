@@ -25,7 +25,7 @@ test('an owner invites an employee, promotes them and removes their access', asy
   await fillNewAccount(employee, 'Eric Mugabo', 'Create account and join');
   await expect(employee.getByText('Only an Owner can change these details.')).toBeVisible();
   await employee.goto('/users');
-  await expect(employee.getByText('Only an Owner can manage users.')).toBeVisible();
+  await expect(employee.getByText('Your role does not allow this.')).toBeVisible();
 
   await page.reload();
   await page.getByRole('button', { name: 'Edit Eric Mugabo' }).click();

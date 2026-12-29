@@ -28,6 +28,22 @@ enum MembershipStatus {
   @@map("membership_status")
 }
 
+enum LocationType {
+  WAREHOUSE
+  SHOP
+  OTHER
+
+  @@map("location_type")
+}
+
+/// Records that are no longer used are deactivated, never deleted, so history stays complete.
+enum RecordStatus {
+  ACTIVE
+  INACTIVE
+
+  @@map("record_status")
+}
+
 enum EmailTokenPurpose {
   SIGN_UP
   PASSWORD_RESET
@@ -69,6 +85,9 @@ model Company {
   memberships CompanyMembership[]
   invitations Invitation[]
   auditLogs   AuditLog[]
+  locations   StockLocation[]
+  categories  Category[]
+  products    Product[]
 
   @@map("companies")
 }
@@ -86,6 +105,9 @@ model CompanyMembership {
   user        User         @relation(fields: [userId], references: [id], onDelete: Restrict)
   sessions    Session[]
   invitations Invitation[]
+
+  assignedLocations MembershipLocation[]
+  managedLocations  StockLocation[]
 
   @@unique([companyId, userId])
   // Targets for composite foreign keys, which stop links across companies and users.
@@ -143,6 +165,90 @@ model Invitation {
 
   @@unique([companyId, email], map: "invitations_one_open_per_email", where: raw("accepted_at IS NULL AND revoked_at IS NULL"))
   @@map("invitations")
+}
+
+model StockLocation {
+  id                  String       @id @default(uuid(7)) @db.Uuid
+  companyId           String       @map("company_id") @db.Uuid
+  name                String       @db.VarChar(120)
+  /// Always upper case, which a check constraint enforces.
+  code                String       @db.VarChar(20)
+  type                LocationType
+  address             String?      @db.VarChar(300)
+  /// The person to contact. This does not decide who may work here.
+  managerMembershipId String?      @map("manager_membership_id") @db.Uuid
+  status              RecordStatus @default(ACTIVE)
+  createdAt           DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt           DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  company     Company              @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  manager     CompanyMembership?   @relation(fields: [companyId, managerMembershipId], references: [companyId, id], onDelete: Restrict)
+  memberships MembershipLocation[]
+
+  @@unique([companyId, code])
+  @@unique([companyId, id])
+  @@index([companyId, managerMembershipId])
+  @@map("stock_locations")
+}
+
+/// The locations where a Manager or Employee works. Owners work in all of them.
+model MembershipLocation {
+  companyId    String   @map("company_id") @db.Uuid
+  membershipId String   @map("membership_id") @db.Uuid
+  locationId   String   @map("location_id") @db.Uuid
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  membership CompanyMembership @relation(fields: [companyId, membershipId], references: [companyId, id], onDelete: Cascade)
+  location   StockLocation     @relation(fields: [companyId, locationId], references: [companyId, id], onDelete: Cascade)
+
+  @@id([membershipId, locationId])
+  @@index([companyId, locationId])
+  @@map("membership_locations")
+}
+
+/// The name is unique in the company, whatever its upper and lower case. See the migration.
+model Category {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  companyId   String   @map("company_id") @db.Uuid
+  name        String   @db.VarChar(80)
+  description String?  @db.VarChar(300)
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  company  Company   @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  products Product[]
+
+  @@unique([companyId, id])
+  @@map("categories")
+}
+
+model Product {
+  id            String       @id @default(uuid(7)) @db.Uuid
+  companyId     String       @map("company_id") @db.Uuid
+  categoryId    String?      @map("category_id") @db.Uuid
+  name          String       @db.VarChar(160)
+  /// Always upper case, which a check constraint enforces.
+  sku           String       @db.VarChar(40)
+  barcode       String?      @db.VarChar(60)
+  description   String?      @db.VarChar(1000)
+  /// What one item is counted in, such as piece, kg or litre.
+  unit          String       @db.VarChar(20)
+  purchasePrice Decimal      @map("purchase_price") @db.Decimal(18, 4)
+  sellingPrice  Decimal      @map("selling_price") @db.Decimal(18, 4)
+  minimumStock  Decimal      @default(0) @map("minimum_stock") @db.Decimal(18, 3)
+  status        RecordStatus @default(ACTIVE)
+  createdAt     DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  company  Company   @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  category Category? @relation(fields: [companyId, categoryId], references: [companyId, id], onDelete: Restrict)
+
+  @@unique([companyId, sku])
+  @@unique([companyId, barcode])
+  @@unique([companyId, id])
+  @@index([companyId, categoryId])
+  @@index([companyId, status, name])
+  @@map("products")
 }
 
 /// Append-only. A database trigger refuses updates and deletes.

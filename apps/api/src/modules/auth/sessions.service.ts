@@ -15,6 +15,7 @@ export interface ActiveMembership {
   id: string;
   companyId: string;
   companyName: string;
+  currency: string;
   role: Role;
 }
 
@@ -62,6 +63,7 @@ export class SessionsService {
               id: activeMembership.id,
               companyId: activeMembership.companyId,
               companyName: activeMembership.company.name,
+              currency: activeMembership.company.currency,
               role: activeMembership.role,
             }
           : null,
@@ -124,6 +126,7 @@ export class SessionsService {
         id: membership.companyId,
         name: membership.companyName,
         role: membership.role,
+        currency: membership.currency,
       },
       companies: memberships.map(({ company, role }) => ({
         id: company.id,

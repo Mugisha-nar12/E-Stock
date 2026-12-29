@@ -14,7 +14,7 @@ interface DataListProps<Row> {
   columns: readonly [Column<Row>, ...Column<Row>[]];
   rows: readonly Row[];
   rowKey: (row: Row) => string;
-  actions: { header: string; render: (row: Row) => ReactNode };
+  actions?: { header: string; render: (row: Row) => ReactNode };
 }
 
 /** A table from 768 pixels, and one card for each row on narrower screens. */
@@ -34,9 +34,11 @@ function Table<Row>({ label, columns, rows, rowKey, actions }: DataListProps<Row
               {header}
             </th>
           ))}
-          <th scope="col" className="py-2">
-            <span className="sr-only">{actions.header}</span>
-          </th>
+          {actions && (
+            <th scope="col" className="py-2">
+              <span className="sr-only">{actions.header}</span>
+            </th>
+          )}
         </tr>
       </thead>
       <tbody className="divide-y divide-line">
@@ -50,9 +52,11 @@ function Table<Row>({ label, columns, rows, rowKey, actions }: DataListProps<Row
                 {render(row)}
               </td>
             ))}
-            <td className="py-3">
-              <div className="flex justify-end gap-2">{actions.render(row)}</div>
-            </td>
+            {actions && (
+              <td className="py-3">
+                <div className="flex justify-end gap-2">{actions.render(row)}</div>
+              </td>
+            )}
           </tr>
         ))}
       </tbody>
@@ -75,7 +79,7 @@ function Cards<Row>({ label, columns, rows, rowKey, actions }: DataListProps<Row
               </div>
             ))}
           </dl>
-          <div className="flex flex-wrap gap-2 *:grow">{actions.render(row)}</div>
+          {actions && <div className="flex flex-wrap gap-2 *:grow">{actions.render(row)}</div>}
         </li>
       ))}
     </ul>
