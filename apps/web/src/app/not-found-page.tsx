@@ -1,16 +1,13 @@
-import { Link } from 'react-router';
+import { useTranslation } from 'react-i18next';
 import { PageHeader } from '@/components/page-header';
+import { TextLink } from '@/components/ui/text-link';
 
 export function NotFoundPage() {
+  const { t } = useTranslation();
   return (
     <>
-      <PageHeader
-        title="Page not found"
-        description="The address may be wrong, or the page may have moved."
-      />
-      <Link to="/" className="font-medium text-primary-strong underline underline-offset-4">
-        Go to the start page
-      </Link>
+      <PageHeader title={t('notFound.title')} description={t('notFound.description')} />
+      <TextLink to="/">{t('common.goToStart')}</TextLink>
     </>
   );
 }

@@ -11,11 +11,11 @@ export function PageHeader({ title, description, action }: PageHeaderProps) {
   return (
     <header className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
       <title>{`${title} · E-Stock`}</title>
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
-        <p className="mt-1 text-ink-muted">{description}</p>
+      <div className="min-w-0">
+        <h1 className="text-2xl font-semibold tracking-tight wrap-anywhere">{title}</h1>
+        <p className="mt-1 wrap-anywhere text-ink-muted">{description}</p>
       </div>
-      {action}
+      {action && <div className="shrink-0 *:w-full">{action}</div>}
     </header>
   );
 }

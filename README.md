@@ -3,15 +3,15 @@
 E-Stock helps a business manage products, stock, locations, purchases and sales from one place.
 It is built for several companies, each with its own locations and users.
 
-**Status:** Stage 1 of 9, the foundation. The web app shows whether the server and database are
-working. Sign-in and stock features arrive in later stages.
+**Status:** Stage 2 of 9. People can create an account, set up companies, invite users and switch
+between companies. Locations, products and stock arrive in later stages.
 
 ## What you need
 
 - [Git](https://git-scm.com/)
 - [Node.js 26](https://nodejs.org/)
 - [pnpm](https://pnpm.io/)
-- [Docker Desktop](https://www.docker.com/products/docker-desktop/), for the local database
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/), for the local database and test inbox
 
 On Windows, open PowerShell and run:
 
@@ -49,8 +49,16 @@ On macOS and Linux, use `cp` in place of `Copy-Item`.
 | -------------------------------- | ---------------- |
 | http://localhost:5173            | Web app          |
 | http://localhost:3000/api/health | API health check |
+| http://localhost:8025            | Test inbox       |
 
-Press `Ctrl+C` to stop the app. `docker compose down` stops the database and keeps its data.
+The app sends no real email on your computer. Every message, such as the link that confirms a new
+account, arrives in the test inbox.
+
+Press `Ctrl+C` to stop the app. `docker compose down` stops the database and the inbox. The
+database keeps its data.
+
+After you update the code, run `pnpm install`, `docker compose up -d --wait` and `pnpm db:migrate`
+again. If the API reports a missing setting, copy it from `.env.example` to `.env`.
 
 If port 5432 is already in use, change `POSTGRES_PORT` in `.env`, and use the same port in
 `DATABASE_URL` and `TEST_DATABASE_URL`.
@@ -65,10 +73,11 @@ If port 5432 is already in use, change `POSTGRES_PORT` in `.env`, and use the sa
 | `pnpm typecheck`    | Checks TypeScript types                                |
 | `pnpm test`         | Runs unit and API tests. The database must be running. |
 | `pnpm build`        | Builds the API and the web app for production          |
-| `pnpm test:e2e`     | Tests the built app in a browser at four widths        |
+| `pnpm test:e2e`     | Tests the built app in a browser at five widths        |
 
 Before the first `pnpm test:e2e`, run `pnpm --filter @e-stock/web exec playwright install chromium`.
-Stop `pnpm dev`, and run `pnpm build` first.
+Stop `pnpm dev`, and run `pnpm build` and `pnpm db:migrate` first. The database and the test inbox
+must be running.
 
 GitHub runs all of these on every pull request.
 

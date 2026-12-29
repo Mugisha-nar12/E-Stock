@@ -22,21 +22,33 @@ Colours are named tokens in `apps/web/src/index.css`. Use the names, such as `bg
 
 ## Components
 
-| Component     | Use                                                                 |
-| ------------- | ------------------------------------------------------------------- |
-| `PageHeader`  | Title, description and main action. Also sets the browser title.    |
-| `Card`        | Groups related content                                              |
-| `Button`      | `primary` for the main action, `secondary` and `ghost` for the rest |
-| `Badge`       | A short state, always with words                                    |
-| `Skeleton`    | Holds the place of content that is loading                          |
-| `ErrorNotice` | Says what went wrong and what to do next                            |
+| Component                                           | Use                                                                 |
+| --------------------------------------------------- | ------------------------------------------------------------------- |
+| `PageHeader`                                        | Title, description and main action. Also sets the browser title.    |
+| `Card`                                              | Groups related content                                              |
+| `Button`                                            | `primary` for the main action, `secondary` and `ghost` for the rest |
+| `Badge`                                             | A short state, always with words                                    |
+| `Skeleton`                                          | Holds the place of content that is loading                          |
+| `ErrorNotice`                                       | Says what went wrong and what to do next                            |
+| `SuccessNotice`                                     | Confirms a finished action                                          |
+| `LoadError`                                         | Replaces content that could not load, with a way to try again       |
+| `Dialog`                                            | A short task or a confirmation                                      |
+| `Menu`                                              | Actions behind a button                                             |
+| `DataList`                                          | A table that becomes cards on phones                                |
+| `Form`, `TextField`, `PasswordField`, `SelectField` | Forms with labels, hints and errors                                 |
 
 ## Layout
 
 - Design for a 360-pixel phone first, then widen.
-- Below 1024 pixels, navigation is in a menu. From 1024 pixels, it is a fixed sidebar.
+- Below 768 pixels, navigation is in a menu. From 768 pixels, it is a sidebar of icons that can be
+  opened. From 1024 pixels, the sidebar is always open.
 - Buttons and links in menus are at least 44 pixels tall.
 - Tables become cards on phones.
+
+## Text
+
+All text is in `apps/web/src/i18n/en.ts`, never in components. To add a language, add a file with the
+same keys. Emails are written in `apps/api/src/modules/mail/account-emails.ts`.
 
 ## Every screen
 
