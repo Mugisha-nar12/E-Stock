@@ -63,6 +63,9 @@ again. If the API reports a missing setting, copy it from `.env.example` to `.en
 If port 5432 is already in use, change `POSTGRES_PORT` in `.env`, and use the same port in
 `DATABASE_URL` and `TEST_DATABASE_URL`.
 
+If Docker says that port 1025 is not available, change `MAIL_PORT` in `.env`, for example to 21025,
+and use the same port in `SMTP_URL`. Apple's iPhone software for Windows often uses 1025.
+
 ## Check the code
 
 | Command             | What it does                                           |

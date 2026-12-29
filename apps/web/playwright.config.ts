@@ -38,7 +38,6 @@ export default defineConfig({
         COOKIE_SECURE: 'false',
         // Lets each test have its own address, so that tests do not share rate limits.
         TRUSTED_PROXY_COUNT: '1',
-        SMTP_URL: 'smtp://localhost:1025',
         MAIL_FROM: 'E-Stock <no-reply@e-stock.localhost>',
       },
     },
