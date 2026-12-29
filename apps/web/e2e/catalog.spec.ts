@@ -55,12 +55,15 @@ test('an owner sets up a location, a category and products', async ({ page }) =>
   await addProduct(page, 'Washing soap', 'soap-1');
   await expectUsablePage(page);
   await page.getByRole('link', { name: 'Edit Rice' }).click();
+  // Both pages have a Category field, so wait for the new page before using it.
+  await expect(page.getByRole('heading', { name: 'Rice' })).toBeVisible();
   await page.getByLabel('Category').selectOption('Food');
   await expectUsablePage(page);
   await page.getByRole('button', { name: 'Save changes' }).click();
   await expect(page.getByText('Your changes are saved.')).toBeVisible();
 
   await page.getByRole('link', { name: 'Back to products' }).click();
+  await expect(page.getByRole('heading', { name: 'Products' })).toBeVisible();
   await page.getByLabel('Category').selectOption('Food');
   await expect(page.getByText('1 to 1 of 1')).toBeVisible();
   await page.getByLabel('Name, SKU or barcode').fill('soap');
@@ -106,6 +109,7 @@ test('an employee sees assigned locations and products, without purchase prices'
   await expect(employee.getByText('Warehouse', { exact: true })).toBeHidden();
   await employee.goto('/products');
   await employee.getByRole('link', { name: 'View Rice' }).click();
+  await expect(employee.getByRole('heading', { name: 'Rice' })).toBeVisible();
   await expect(employee.getByText(/1,200\.5/)).toBeVisible();
   await expect(employee.getByText('Purchase price')).toBeHidden();
   await context.close();
