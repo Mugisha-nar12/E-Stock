@@ -1,8 +1,7 @@
 import { locationListSchema, locationSchema, type LocationInput } from '@e-stock/contracts';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiGet, apiSend } from '@/lib/api-client';
-
-const locationsQueryKey = ['locations'] as const;
+import { locationsQueryKey } from '@/lib/query-keys';
 
 /** The locations this person may see. */
 export function useLocations() {

@@ -42,10 +42,14 @@ export function useRestartSession(): () => Promise<void> {
 
 /** Also opens the start page of the new user or company. */
 export function useRestartAtHome(): () => Promise<void> {
+  return useRestartAt('/');
+}
+
+export function useRestartAt(path: string): () => Promise<void> {
   const navigate = useNavigate();
   const restartSession = useRestartSession();
   return async () => {
-    await Promise.all([restartSession(), navigate('/', { replace: true })]);
+    await Promise.all([restartSession(), navigate(path, { replace: true })]);
   };
 }
 

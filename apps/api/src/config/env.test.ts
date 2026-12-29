@@ -18,12 +18,17 @@ describe('parseEnv', () => {
       LOG_FORMAT: 'json',
       COOKIE_SECURE: true,
       TRUSTED_PROXY_COUNT: 0,
+      ANTHROPIC_MODEL: 'claude-opus-5-6',
       ...required,
     });
   });
 
   it('converts the port to a number', () => {
     expect(parseEnv({ ...required, API_PORT: '4000' }).API_PORT).toBe(4000);
+  });
+
+  it('treats an empty AI key as no key', () => {
+    expect(parseEnv({ ...required, ANTHROPIC_API_KEY: ' ' }).ANTHROPIC_API_KEY).toBeUndefined();
   });
 
   it.each([

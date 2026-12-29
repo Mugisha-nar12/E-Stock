@@ -9,5 +9,6 @@ export * from './members.js';
 export * from './page.js';
 export * from './permissions.js';
 export * from './product.js';
+export * from './setup.js';
 export { recordStatusSchema, type RecordStatus } from './fields.js';
 export * from './validation-messages.js';

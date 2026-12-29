@@ -2,7 +2,7 @@ import type { Category, CategoryInput } from '@e-stock/contracts';
 import { HttpStatus, Injectable, NotFoundException } from '@nestjs/common';
 import { AppException } from '../../common/app.exception.js';
 import { isForeignKeyViolation, isUniqueViolation } from '../../database/errors.js';
-import { PrismaService } from '../../database/prisma.service.js';
+import { PrismaService, type Database } from '../../database/prisma.service.js';
 import type { Prisma } from '../../generated/prisma/client.js';
 import { AuditService } from '../audit/audit.service.js';
 import { describeChanges } from '../audit/changes.js';
@@ -75,6 +75,30 @@ export class CategoriesService {
     } catch (error) {
       throw toConflict(error);
     }
+  }
+
+  /** Skips names that the company already has. Returns how many categories are new. */
+  async createMissing(
+    transaction: Database,
+    companyId: string,
+    actorUserId: string,
+    inputs: CategoryInput[],
+  ): Promise<number> {
+    const created = await transaction.category.createManyAndReturn({
+      data: inputs.map(({ name, description }) => ({ name, description, companyId })),
+      skipDuplicates: true,
+    });
+    for (const { id, name, description } of created) {
+      await this.audit.record(transaction, {
+        action: 'category.created',
+        actorUserId,
+        companyId,
+        entityType: 'category',
+        entityId: id,
+        metadata: { name, description },
+      });
+    }
+    return created.length;
   }
 
   async update(

@@ -66,6 +66,16 @@ If port 5432 is already in use, change `POSTGRES_PORT` in `.env`, and use the sa
 If Docker says that port 1025 is not available, change `MAIL_PORT` in `.env`, for example to 21025,
 and use the same port in `SMTP_URL`. Apple's iPhone software for Windows often uses 1025.
 
+## AI suggestions (optional)
+
+After creating a company, its Owner gets suggestions for categories and locations. They come from
+built-in lists, which are free and need no setup.
+
+To let Claude read descriptions of less common businesses, create a key at
+https://platform.claude.com, set a monthly spending limit there, and put the key in `.env` as
+`ANTHROPIC_API_KEY`. Then restart the app. Each suggestion costs a small amount, and the description
+is sent to Anthropic. Never commit the key. `ANTHROPIC_MODEL` chooses the model.
+
 ## Check the code
 
 | Command             | What it does                                           |

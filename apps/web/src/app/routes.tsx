@@ -70,6 +70,7 @@ const companyPages = [
     'locations',
     async () => (await import('@/features/locations/locations-page')).LocationsPage,
   ),
+  page('setup', async () => (await import('@/features/setup/setup-page')).SetupPage),
   page('users', async () => (await import('@/features/users/users-page')).UsersPage),
 ];
 

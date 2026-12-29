@@ -2,7 +2,7 @@ import type { Location, LocationInput } from '@e-stock/contracts';
 import { HttpStatus, Injectable, NotFoundException } from '@nestjs/common';
 import { AppException } from '../../common/app.exception.js';
 import { isForeignKeyViolation, isUniqueViolation } from '../../database/errors.js';
-import { PrismaService } from '../../database/prisma.service.js';
+import { PrismaService, type Database } from '../../database/prisma.service.js';
 import type { Prisma } from '../../generated/prisma/client.js';
 import { AuditService } from '../audit/audit.service.js';
 import { describeChanges } from '../audit/changes.js';
@@ -77,6 +77,30 @@ export class LocationsService {
     } catch (error) {
       throw toConflict(error);
     }
+  }
+
+  /** Skips codes that the company already uses. Returns how many locations are new. */
+  async createMissing(
+    transaction: Database,
+    companyId: string,
+    actorUserId: string,
+    inputs: Pick<LocationInput, 'name' | 'code' | 'type'>[],
+  ): Promise<number> {
+    const created = await transaction.stockLocation.createManyAndReturn({
+      data: inputs.map(({ name, code, type }) => ({ name, code, type, companyId })),
+      skipDuplicates: true,
+    });
+    for (const { id, name, code, type } of created) {
+      await this.audit.record(transaction, {
+        action: 'location.created',
+        actorUserId,
+        companyId,
+        entityType: 'location',
+        entityId: id,
+        metadata: { name, code, type },
+      });
+    }
+    return created.length;
   }
 
   async update(

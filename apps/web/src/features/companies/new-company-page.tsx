@@ -3,17 +3,17 @@ import { useMutation } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { PageHeader } from '@/components/page-header';
 import { Card } from '@/components/ui/card';
-import { useRestartAtHome } from '@/features/session/use-session';
+import { useRestartAt } from '@/features/session/use-session';
 import { apiSend } from '@/lib/api-client';
 import { CompanyForm } from './company-form';
 
 export function NewCompanyPage() {
   const { t } = useTranslation();
-  const restartAtHome = useRestartAtHome();
+  const restartAtSetup = useRestartAt('/setup');
   const createCompany = useMutation({
     mutationFn: (body: CompanyProfile) =>
       apiSend('POST', '/companies', { body, schema: companySchema }),
-    onSuccess: restartAtHome,
+    onSuccess: restartAtSetup,
   });
 
   return (

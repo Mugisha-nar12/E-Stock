@@ -47,6 +47,7 @@ belongs to another company is reported as not found.
 | ------------------- | ----- | ------- | -------- |
 | `company.view`      | Yes   | Yes     | Yes      |
 | `company.update`    | Yes   | No      | No       |
+| `company.setUp`     | Yes   | No      | No       |
 | `members.manage`    | Yes   | No      | No       |
 | `locations.view`    | Yes   | Yes     | Yes      |
 | `locations.manage`  | Yes   | No      | No       |
@@ -73,6 +74,18 @@ only a contact, and gets no access from it.
 - Locations and products are set to not in use, never deleted. A category can be deleted only when it
   has no products.
 - The product list comes in pages of 20. Locations and categories come as complete lists.
+
+## Company setup
+
+After creating a company, its Owner says what kind of business it is. The API suggests categories and
+locations, and saves only what the Owner keeps. Names and codes that already exist are left alone.
+
+- `starting-points.ts` holds a built-in list for each kind of business. This text becomes the
+  company's own data, so it is not in the web app's translations.
+- With `ANTHROPIC_API_KEY` set, `BusinessAdvisor` sends the Owner's description to Claude. It sends no
+  company name, user or stock data. Each person can ask 10 times an hour.
+- Without a key, or when the service fails, words in the description choose a built-in list.
+- An answer from the AI is checked against the same rules as a request, and is never saved directly.
 
 ## Audit record
 

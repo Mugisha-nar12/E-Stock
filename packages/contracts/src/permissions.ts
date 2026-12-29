@@ -10,6 +10,8 @@ export type Role = z.infer<typeof roleSchema>;
 export type Permission =
   | 'company.view'
   | 'company.update'
+  /** Fill a company with suggested categories and locations. */
+  | 'company.setUp'
   | 'members.manage'
   | 'locations.view'
   | 'locations.manage'
@@ -22,6 +24,7 @@ const permissionsByRole: Record<Role, readonly Permission[]> = {
   OWNER: [
     'company.view',
     'company.update',
+    'company.setUp',
     'members.manage',
     'locations.view',
     'locations.manage',

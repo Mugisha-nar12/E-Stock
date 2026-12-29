@@ -11,6 +11,7 @@ import { LoadError } from '@/components/ui/load-error';
 import { Loading } from '@/components/ui/loading';
 import { NoAccess } from '@/components/ui/no-access';
 import { SuccessNotice } from '@/components/ui/success-notice';
+import { TextLink } from '@/components/ui/text-link';
 import { usePermission } from '@/features/session/use-session';
 import { useCategories } from './categories-queries';
 import { CategoryDialog } from './category-dialog';
@@ -23,6 +24,7 @@ export function CategoriesPage() {
 function ManageCategories() {
   const { t } = useTranslation();
   const categories = useCategories();
+  const canSetUp = usePermission('company.setUp');
   const [notice, setNotice] = useState<string | null>(null);
   const showSaved = (name: string) => {
     setNotice(t('categories.saved', { name }));
@@ -62,6 +64,11 @@ function ManageCategories() {
           />
         )}
       </Card>
+      {canSetUp && (
+        <p>
+          <TextLink to="/setup">{t('categories.getSuggestions')}</TextLink>
+        </p>
+      )}
     </>
   );
 }

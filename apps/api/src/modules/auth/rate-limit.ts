@@ -41,6 +41,20 @@ export class RateLimitGuard extends ThrottlerGuard {
 /** For routes that check a password. */
 export const LimitPasswordGuesses = () => UseGuards(RateLimitGuard);
 
+/** For routes that call the paid AI service. */
+export const LimitAiRequests = () =>
+  applyDecorators(
+    UseGuards(RateLimitGuard),
+    Throttle({
+      visitor: { ttl: minutes(60), limit: 20 },
+      account: {
+        ttl: minutes(60),
+        limit: 10,
+        getTracker: (request) => accountOf(request as Request),
+      },
+    }),
+  );
+
 /** For routes that let a visitor send an email to any address. Protects that address too. */
 export const LimitEmails = () =>
   applyDecorators(
