@@ -137,7 +137,8 @@ export const en = {
   },
   checkEmail: {
     title: 'Check your email',
-    signUp: 'We sent a message to {{email}}. Open the link in it to continue.',
+    signUp:
+      'We sent a message to {{email}}. Open the link in the newest message to continue. Older links stop working.',
     passwordReset:
       'If {{email}} has an account, we sent it a link to choose a new password. The link works for 1 hour.',
     hint: 'Nothing there? Look in your spam folder, then try again.',
