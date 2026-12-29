@@ -1,0 +1,38 @@
+@import 'tailwindcss';
+
+/* Colour tokens. Components use these names, never raw colours. See docs/interface-guide.md. */
+@theme {
+  --color-canvas: #f6f8f8;
+  --color-surface: #ffffff;
+  --color-ink: #14211f;
+  --color-ink-muted: #51625f;
+  --color-line: #d8e0de;
+  --color-control: #74847f;
+  --color-primary: #0f766e;
+  --color-primary-strong: #115e59;
+  --color-primary-soft: #e0f2ef;
+  --color-success: #166534;
+  --color-success-soft: #e3f5e8;
+  --color-danger: #b42318;
+  --color-danger-soft: #fdecea;
+}
+
+@layer base {
+  body {
+    @apply bg-canvas text-ink antialiased;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-primary;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}

@@ -1,0 +1,21 @@
+packages:
+  - apps/*
+  - packages/*
+
+catalog:
+  '@types/node': ^26.6.12
+  typescript: ~6.0.3
+  vitest: ^5.1.2
+  zod: ^4.6.7
+
+allowBuilds:
+  # Downloads the engine that runs database migrations.
+  '@prisma/engines': true
+  # Only checks the Node.js version, and warns about 26 although the package allows it.
+  prisma: false
+
+overrides:
+  # The rules work on ESLint 10, but the plugin's declared range still stops at 9.
+  eslint-plugin-jsx-a11y>eslint:peer: ^10.0.0
+  # Version 12.1 wants a newer file watcher than the Nest CLI ships.
+  '@nestjs/cli>@nestjs/schematics': ~12.0.17

@@ -1,0 +1,19 @@
+node_modules/
+dist/
+coverage/
+playwright-report/
+test-results/
+*.tsbuildinfo
+*.log
+
+# Generated Prisma client
+apps/api/src/generated/
+
+# Local settings and secrets
+.env
+.env.*
+!.env.example
+
+.DS_Store
+.idea/
+.vscode/
