@@ -142,6 +142,10 @@ export const en = {
       'If {{email}} has an account, we sent it a link to choose a new password. The link works for 1 hour.',
     hint: 'Nothing there? Look in your spam folder, then try again.',
   },
+  testInbox: {
+    text: 'This is a test copy of E-Stock. It sends no real email, so look in the test inbox.',
+    open: 'Open the test inbox',
+  },
   forgotPassword: {
     title: 'Reset your password',
     description: 'Enter your email address and we will send you a link.',

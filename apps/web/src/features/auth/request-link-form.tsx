@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { Form } from '@/components/form/form';
 import { TextField } from '@/components/form/text-field';
 import { PageHeader } from '@/components/page-header';
+import { TestInboxNote } from '@/components/test-inbox-note';
 import { Button } from '@/components/ui/button';
 import { apiSend, noContent } from '@/lib/api-client';
 
@@ -35,7 +36,7 @@ export function RequestLinkForm(props: RequestLinkFormProps) {
           title={t('checkEmail.title')}
           description={props.sentMessage(requestLink.variables.email)}
         />
-        <p>{t('checkEmail.hint')}</p>
+        {import.meta.env.DEV ? <TestInboxNote /> : <p>{t('checkEmail.hint')}</p>}
         <Button
           variant="secondary"
           onClick={() => {
