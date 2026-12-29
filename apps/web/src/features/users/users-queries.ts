@@ -8,7 +8,7 @@ import {
 } from '@e-stock/contracts';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiGet, apiSend, noContent } from '@/lib/api-client';
-import { sessionQueryKey } from '@/lib/query-client';
+import { sessionQueryKey } from '@/lib/query-keys';
 
 const membersQueryKey = ['members'] as const;
 const invitationsQueryKey = ['invitations'] as const;

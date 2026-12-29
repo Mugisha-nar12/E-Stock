@@ -1,4 +1,4 @@
-import type { Invitation, Member } from '@e-stock/contracts';
+import type { Invitation, Location, Member } from '@e-stock/contracts';
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
@@ -13,6 +13,7 @@ const owner: Member = {
   email: session.user.email,
   role: 'OWNER',
   status: 'ACTIVE',
+  locationIds: [],
 };
 
 const invitation: Invitation = {
@@ -26,6 +27,7 @@ const pageAnswers = {
   'GET /auth/session': () => Response.json(session),
   'GET /members': () => Response.json([owner]),
   'GET /invitations': () => Response.json([] as Invitation[]),
+  'GET /locations': () => Response.json([]),
 };
 
 async function sendInvitation(email: string) {
@@ -99,9 +101,50 @@ describe('UsersPage', () => {
     renderApp('/users');
 
     await userEvent.click(await screen.findByRole('button', { name: 'Edit Aline Uwase' }));
-    await userEvent.selectOptions(screen.getByLabelText('Role'), 'Manager');
+    await userEvent.selectOptions(await screen.findByLabelText('Role'), 'Manager');
     await userEvent.click(screen.getByRole('button', { name: 'Save changes' }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent('at least one Owner');
+  });
+
+  it('sends the ticked locations, and hides them for an Owner', async () => {
+    const location: Location = {
+      id: '01900000-0000-7000-8000-000000000040',
+      name: 'Main shop',
+      code: 'SHOP-1',
+      type: 'SHOP',
+      address: null,
+      manager: null,
+      status: 'ACTIVE',
+    };
+    const employee: Member = {
+      ...owner,
+      id: '01900000-0000-7000-8000-000000000011',
+      fullName: 'Eric Mugabo',
+      email: 'eric@example.test',
+      role: 'EMPLOYEE',
+    };
+    const fetchMock = stubApi({
+      ...pageAnswers,
+      'GET /members': () => Response.json([owner, employee]),
+      'GET /locations': () => Response.json([location]),
+      [`PATCH /members/${employee.id}`]: () => Response.json(employee),
+    });
+    renderApp('/users');
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Edit Eric Mugabo' }));
+    await userEvent.selectOptions(await screen.findByLabelText('Role'), 'Owner');
+    expect(screen.queryByLabelText('Main shop')).not.toBeInTheDocument();
+    await userEvent.selectOptions(screen.getByLabelText('Role'), 'Manager');
+    await userEvent.click(screen.getByLabelText('Main shop'));
+    await userEvent.click(screen.getByRole('button', { name: 'Save changes' }));
+
+    expect(await screen.findByText('Eric Mugabo is updated.')).toBeInTheDocument();
+    expect(fetchMock).toHaveBeenCalledWith(
+      `/api/members/${employee.id}`,
+      expect.objectContaining({
+        body: JSON.stringify({ role: 'MANAGER', status: 'ACTIVE', locationIds: [location.id] }),
+      }),
+    );
   });
 });

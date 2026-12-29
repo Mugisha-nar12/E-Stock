@@ -13,6 +13,13 @@ export const envSchema = z.object({
   TRUSTED_PROXY_COUNT: z.coerce.number().int().min(0).default(0),
   SMTP_URL: z.url({ protocol: /^smtps?$/ }),
   MAIL_FROM: z.string().min(1),
+  /** Turns on AI suggestions for new companies. Without it, the built-in lists are used. */
+  ANTHROPIC_API_KEY: z
+    .string()
+    .trim()
+    .transform((value) => value || undefined)
+    .optional(),
+  ANTHROPIC_MODEL: z.string().min(1).default('claude-opus-5-6'),
 });
 
 export type Env = z.infer<typeof envSchema>;

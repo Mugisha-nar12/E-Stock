@@ -38,8 +38,9 @@ export default defineConfig({
         COOKIE_SECURE: 'false',
         // Lets each test have its own address, so that tests do not share rate limits.
         TRUSTED_PROXY_COUNT: '1',
-        SMTP_URL: 'smtp://localhost:1025',
         MAIL_FROM: 'E-Stock <no-reply@e-stock.localhost>',
+        // Never call the paid AI service, even when .env has a key.
+        ANTHROPIC_API_KEY: '',
       },
     },
     { command: 'pnpm preview', url: WEB_ORIGIN, env: { API_PORT: '3000' } },

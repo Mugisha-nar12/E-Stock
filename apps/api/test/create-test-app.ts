@@ -5,6 +5,7 @@ import { AppModule } from '../src/app.module.js';
 import type { Env } from '../src/config/env.js';
 import { configureApp } from '../src/configure-app.js';
 import { Mailer } from '../src/modules/mail/mailer.js';
+import { BusinessAdvisor } from '../src/modules/setup/business-advisor.js';
 import { getTestDatabaseUrl } from './test-database.js';
 import { TestInbox } from './test-inbox.js';
 
@@ -14,6 +15,8 @@ interface TestAppOptions {
   databaseUrl?: string;
   controllers?: Type[];
   inbox?: TestInbox;
+  /** Stands in for the AI service, which tests never call. Without it, AI is turned off. */
+  advisor?: Pick<BusinessAdvisor, 'isAvailable' | 'advise'>;
 }
 
 /** Starts the real application against the test database. Emails go to `inbox`. */
@@ -29,14 +32,18 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<NestE
     TRUSTED_PROXY_COUNT: 1,
     SMTP_URL: 'smtp://unused.test',
     MAIL_FROM: 'E-Stock <no-reply@e-stock.test>',
+    ANTHROPIC_MODEL: 'unused',
   };
-  const testingModule = await Test.createTestingModule({
+  const builder = Test.createTestingModule({
     imports: [AppModule.register(env)],
     controllers: options.controllers ?? [],
   })
     .overrideProvider(Mailer)
-    .useValue(options.inbox ?? new TestInbox())
-    .compile();
+    .useValue(options.inbox ?? new TestInbox());
+  if (options.advisor) {
+    builder.overrideProvider(BusinessAdvisor).useValue(options.advisor);
+  }
+  const testingModule = await builder.compile();
 
   const app = testingModule.createNestApplication<NestExpressApplication>();
   configureApp(app);

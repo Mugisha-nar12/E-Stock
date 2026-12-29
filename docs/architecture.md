@@ -43,14 +43,49 @@ The guard reads the membership again on every request, so a new role or removed 
 once. Services take the company ID from that membership and use it in every query. Something that
 belongs to another company is reported as not found.
 
-| Permission       | Owner | Manager | Employee |
-| ---------------- | ----- | ------- | -------- |
-| `company.view`   | Yes   | Yes     | Yes      |
-| `company.update` | Yes   | No      | No       |
-| `members.manage` | Yes   | No      | No       |
+| Permission          | Owner | Manager | Employee |
+| ------------------- | ----- | ------- | -------- |
+| `company.view`      | Yes   | Yes     | Yes      |
+| `company.update`    | Yes   | No      | No       |
+| `company.setUp`     | Yes   | No      | No       |
+| `members.manage`    | Yes   | No      | No       |
+| `locations.view`    | Yes   | Yes     | Yes      |
+| `locations.manage`  | Yes   | No      | No       |
+| `products.view`     | Yes   | Yes     | Yes      |
+| `products.manage`   | Yes   | Yes     | No       |
+| `products.viewCost` | Yes   | Yes     | No       |
 
 The table is defined in `packages/contracts/src/permissions.ts`. A company always keeps at least one
 active Owner.
+
+### Locations
+
+Owners reach every location. Managers and Employees reach only the locations that an Owner assigned
+to them on the Users page. Use `visibleLocations` in `src/modules/locations/location-access.ts` in
+every query that reads or changes something kept at a location. The person in charge of a location is
+only a contact, and gets no access from it.
+
+## Products
+
+- Categories and products belong to the company, not to one location.
+- The API sends `purchasePrice: null` to people without `products.viewCost`.
+- SKUs, barcodes, location codes and category names are unique inside a company. SKUs and location
+  codes are stored in upper case.
+- Locations and products are set to not in use, never deleted. A category can be deleted only when it
+  has no products.
+- The product list comes in pages of 20. Locations and categories come as complete lists.
+
+## Company setup
+
+After creating a company, its Owner says what kind of business it is. The API suggests categories and
+locations, and saves only what the Owner keeps. Names and codes that already exist are left alone.
+
+- `starting-points.ts` holds a built-in list for each kind of business. This text becomes the
+  company's own data, so it is not in the web app's translations.
+- With `ANTHROPIC_API_KEY` set, `BusinessAdvisor` sends the Owner's description to Claude. It sends no
+  company name, user or stock data. Each person can ask 10 times an hour.
+- Without a key, or when the service fails, words in the description choose a built-in list.
+- An answer from the AI is checked against the same rules as a request, and is never saved directly.
 
 ## Audit record
 

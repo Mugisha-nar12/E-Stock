@@ -27,6 +27,22 @@ describe('access to pages', () => {
     expect(router.state.location.pathname).toBe('/account');
   });
 
+  it('points to the test inbox after sign-up on a developer computer', async () => {
+    stubApi({
+      'GET /auth/session': signedOut,
+      'POST /auth/sign-up': () => new Response(null, { status: 204 }),
+    });
+    renderApp('/sign-up');
+
+    await userEvent.type(await screen.findByLabelText('Email address'), 'aline@example.test');
+    await userEvent.click(screen.getByRole('button', { name: 'Send the link' }));
+
+    expect(await screen.findByRole('link', { name: 'Open the test inbox' })).toHaveAttribute(
+      'href',
+      'http://localhost:8025',
+    );
+  });
+
   it('explains a failed sign-in and keeps the email address', async () => {
     stubApi({
       'GET /auth/session': signedOut,
@@ -74,7 +90,7 @@ describe('access to pages', () => {
     stubApi({ 'GET /auth/session': () => Response.json(createSession('MANAGER')) });
     renderApp('/users');
 
-    expect(await screen.findByText('Only an Owner can manage users.')).toBeInTheDocument();
+    expect(await screen.findByText('Your role does not allow this.')).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Users' })).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Company' })).toBeInTheDocument();
   });

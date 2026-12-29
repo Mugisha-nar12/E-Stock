@@ -7,13 +7,45 @@ export const roleSchema = z.enum(['OWNER', 'MANAGER', 'EMPLOYEE'], {
 export type Role = z.infer<typeof roleSchema>;
 
 /** Each stage adds the permissions that its features need. */
-export type Permission = 'company.view' | 'company.update' | 'members.manage';
+export type Permission =
+  | 'company.view'
+  | 'company.update'
+  /** Fill a company with suggested categories and locations. */
+  | 'company.setUp'
+  | 'members.manage'
+  | 'locations.view'
+  | 'locations.manage'
+  | 'products.view'
+  | 'products.manage'
+  /** See what products cost the company. */
+  | 'products.viewCost';
 
 const permissionsByRole: Record<Role, readonly Permission[]> = {
-  OWNER: ['company.view', 'company.update', 'members.manage'],
-  MANAGER: ['company.view'],
-  EMPLOYEE: ['company.view'],
+  OWNER: [
+    'company.view',
+    'company.update',
+    'company.setUp',
+    'members.manage',
+    'locations.view',
+    'locations.manage',
+    'products.view',
+    'products.manage',
+    'products.viewCost',
+  ],
+  MANAGER: [
+    'company.view',
+    'locations.view',
+    'products.view',
+    'products.manage',
+    'products.viewCost',
+  ],
+  EMPLOYEE: ['company.view', 'locations.view', 'products.view'],
 };
+
+/** Other roles work only in the locations assigned to them. */
+export function roleSeesAllLocations(role: Role): boolean {
+  return role === 'OWNER';
+}
 
 /** The API decides with this. The web app uses it only to hide what a user cannot do. */
 export function roleHasPermission(role: Role, permission: Permission): boolean {

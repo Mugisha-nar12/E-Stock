@@ -21,6 +21,11 @@ export const apiErrorCodeSchema = z.enum([
   'ALREADY_MEMBER',
   'NO_ACTIVE_COMPANY',
   'LAST_OWNER',
+  'LOCATION_CODE_TAKEN',
+  'CATEGORY_NAME_TAKEN',
+  'CATEGORY_IN_USE',
+  'SKU_TAKEN',
+  'BARCODE_TAKEN',
 ]);
 
 export type ApiErrorCode = z.infer<typeof apiErrorCodeSchema>;

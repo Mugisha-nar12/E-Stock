@@ -4,8 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { DataList } from '@/components/ui/data-list';
-import { Dialog } from '@/components/ui/dialog';
 import { ErrorNotice } from '@/components/ui/error-notice';
 import { LoadError } from '@/components/ui/load-error';
 import { Loading } from '@/components/ui/loading';
@@ -49,7 +49,7 @@ export function InvitationsSection({ onSent, onRevoked }: InvitationsSectionProp
             },
           ]}
           actions={{
-            header: t('users.actions'),
+            header: t('common.actions'),
             render: (invitation) => (
               <>
                 <Button
@@ -94,14 +94,15 @@ interface RevokeDialogProps {
 
 function RevokeDialog({ invitation: { id, email }, onRevoked }: RevokeDialogProps) {
   const { t } = useTranslation();
-  const errorText = useErrorText();
   const [isOpen, setIsOpen] = useState(false);
   const revoke = useRevokeInvitation();
 
   return (
-    <Dialog
+    <ConfirmDialog
       title={t('users.revokeTitle')}
       description={t('users.revokeDescription', { email })}
+      confirmLabel={t('users.revoke')}
+      cancelLabel={t('users.keep')}
       isOpen={isOpen}
       onOpenChange={setIsOpen}
       trigger={
@@ -109,35 +110,15 @@ function RevokeDialog({ invitation: { id, email }, onRevoked }: RevokeDialogProp
           {t('common.cancel')}
         </Button>
       }
-    >
-      <div className="space-y-5">
-        {revoke.error && (
-          <ErrorNotice title={t('errors.title')} message={errorText(revoke.error)} />
-        )}
-        <div className="flex flex-col gap-2 sm:flex-row">
-          <Button
-            variant="danger"
-            disabled={revoke.isPending}
-            onClick={() => {
-              revoke.mutate(id, {
-                onSuccess: () => {
-                  onRevoked(email);
-                },
-              });
-            }}
-          >
-            {t('users.revoke')}
-          </Button>
-          <Button
-            variant="secondary"
-            onClick={() => {
-              setIsOpen(false);
-            }}
-          >
-            {t('users.keep')}
-          </Button>
-        </div>
-      </div>
-    </Dialog>
+      isPending={revoke.isPending}
+      error={revoke.error}
+      onConfirm={() => {
+        revoke.mutate(id, {
+          onSuccess: () => {
+            onRevoked(email);
+          },
+        });
+      }}
+    />
   );
 }

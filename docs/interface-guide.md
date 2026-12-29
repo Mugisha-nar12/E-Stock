@@ -35,7 +35,13 @@ Colours are named tokens in `apps/web/src/index.css`. Use the names, such as `bg
 | `Dialog`                                            | A short task or a confirmation                                      |
 | `Menu`                                              | Actions behind a button                                             |
 | `DataList`                                          | A table that becomes cards on phones                                |
+| `Pagination`                                        | Moves through a long list. The page number stays in the address.    |
+| `StatusBadge`, `StatusField`                        | Shows or sets whether a record is in use                            |
+| `EditButton`                                        | The edit action of one row, named after its record                  |
+| `ConfirmDialog`                                     | Asks before an action that cannot be undone                         |
+| `NoAccess`                                          | Replaces a page that the role does not allow                        |
 | `Form`, `TextField`, `PasswordField`, `SelectField` | Forms with labels, hints and errors                                 |
+| `TextAreaField`                                     | A form field for a few sentences                                    |
 
 ## Layout
 
@@ -44,6 +50,7 @@ Colours are named tokens in `apps/web/src/index.css`. Use the names, such as `bg
   opened. From 1024 pixels, the sidebar is always open.
 - Buttons and links in menus are at least 44 pixels tall.
 - Tables become cards on phones.
+- Keep searches and filters in the page address, so that Back and shared links work.
 
 ## Text
 

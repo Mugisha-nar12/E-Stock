@@ -59,7 +59,7 @@ export async function createCompany(page: Page, name: string) {
   await page.getByLabel('Company name').fill(name);
   await page.getByLabel('Currency').selectOption('RWF');
   await page.getByRole('button', { name: 'Create company' }).click();
-  await expect(page.getByText(`The details of ${name}.`)).toBeVisible();
+  await expect(page.getByRole('heading', { name: `Set up ${name}` })).toBeVisible();
 }
 
 /** Creates an account and a company through the screens. Returns the email address. */
@@ -69,6 +69,8 @@ export async function signUpOwner(page: Page, companyName: string): Promise<stri
   await fillNewAccount(page, 'Aline Uwase', 'Create account');
   await expect(page.getByText('You are not in a company yet')).toBeVisible();
   await createCompany(page, companyName);
+  await page.getByRole('link', { name: 'Skip this for now' }).click();
+  await expect(page.getByText(`The details of ${companyName}.`)).toBeVisible();
   return email;
 }
 

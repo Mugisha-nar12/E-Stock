@@ -330,8 +330,8 @@ describe('companies and access', () => {
         ['member.updated', owner.email],
       ]);
       expect(records.at(-1)?.metadata).toEqual({
-        before: { role: 'EMPLOYEE', status: 'ACTIVE' },
-        after: { role: 'MANAGER', status: 'ACTIVE' },
+        before: { role: 'EMPLOYEE', status: 'ACTIVE', locationIds: [] },
+        after: { role: 'MANAGER', status: 'ACTIVE', locationIds: [] },
       });
     });
 
