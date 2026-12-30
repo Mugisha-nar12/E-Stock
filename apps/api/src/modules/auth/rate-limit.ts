@@ -1,5 +1,11 @@
 import { HttpException, HttpStatus, Injectable, applyDecorators, UseGuards } from '@nestjs/common';
-import { minutes, Throttle, ThrottlerGuard, type ThrottlerModuleOptions } from '@nestjs/throttler';
+import {
+  minutes,
+  SkipThrottle,
+  Throttle,
+  ThrottlerGuard,
+  type ThrottlerModuleOptions,
+} from '@nestjs/throttler';
 import type { Request } from 'express';
 import type { SessionRequest } from './session-request.js';
 
@@ -40,6 +46,10 @@ export class RateLimitGuard extends ThrottlerGuard {
 
 /** For routes that check a password. */
 export const LimitPasswordGuesses = () => UseGuards(RateLimitGuard);
+
+/** For routes that use a link from an email. Setting a password there costs the server much work. */
+export const LimitLinkUse = () =>
+  applyDecorators(UseGuards(RateLimitGuard), SkipThrottle({ account: true }));
 
 /** For routes that call the paid AI service. */
 export const LimitAiRequests = () =>

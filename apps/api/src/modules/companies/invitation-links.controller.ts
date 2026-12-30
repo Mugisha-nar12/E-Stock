@@ -8,6 +8,7 @@ import {
 import { Body, Controller, HttpCode, HttpStatus, Post, Res } from '@nestjs/common';
 import type { Response } from 'express';
 import { CurrentSession, Public, SignedIn } from '../auth/access.decorators.js';
+import { LimitLinkUse } from '../auth/rate-limit.js';
 import { SessionCookie } from '../auth/session-cookie.js';
 import type { ActiveSession } from '../auth/sessions.service.js';
 import { InvitationLinksService } from './invitation-links.service.js';
@@ -22,6 +23,7 @@ export class InvitationLinksController {
 
   @Post('preview')
   @Public()
+  @LimitLinkUse()
   @HttpCode(HttpStatus.OK)
   preview(@Body({ schema: linkTokenSchema }) { token }: LinkToken): Promise<InvitationPreview> {
     return this.invitationLinks.preview(token);
@@ -39,6 +41,7 @@ export class InvitationLinksController {
 
   @Post('accept-as-new-user')
   @Public()
+  @LimitLinkUse()
   @HttpCode(HttpStatus.NO_CONTENT)
   async acceptAsNewUser(
     @Body({ schema: completeSignUpSchema }) input: CompleteSignUp,

@@ -14,6 +14,9 @@ apps/api/src/generated/
 .env.*
 !.env.example
 
+# Database backups, which contain business data
+backups/
+
 .DS_Store
 .idea/
 .vscode/

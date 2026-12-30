@@ -1,15 +1,12 @@
 import type { Page } from '@playwright/test';
 import {
+  addEmployee,
   addLocation,
   addProduct,
   expect,
   expectUsablePage,
-  fillNewAccount,
-  invite,
-  linkFromEmail,
   signUpOwner,
   test,
-  uniqueEmail,
 } from './fixtures';
 
 /** A company with 20 kg of rice in the warehouse, and an empty shop. */
@@ -98,20 +95,9 @@ test('an employee asks, and the owner approves when the company wants it', async
   await page.getByRole('button', { name: 'Save transfer setting' }).click();
   await expect(page.getByText('Your changes are saved.')).toBeVisible();
 
-  const email = uniqueEmail('eric');
-  await invite(page, email, 'Employee');
-  const context = await browser.newContext();
-  const employee = await context.newPage();
-  await employee.goto(await linkFromEmail(employee, email, 'Join Kigali Traders'));
-  await fillNewAccount(employee, 'Eric Mugabo', 'Create account and join');
-  await expect(employee.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
+  const employee = await addEmployee(page, browser, 'Main shop with quite a long name');
   await employee.goto('/company');
   await expect(employee.getByText('An Owner or Manager must approve')).toBeVisible();
-  await page.reload();
-  await page.getByRole('button', { name: 'Edit Eric Mugabo' }).click();
-  await page.getByLabel('Main shop with quite a long name').check();
-  await page.getByRole('button', { name: 'Save changes' }).click();
-  await expect(page.getByText('Eric Mugabo is updated.')).toBeVisible();
 
   await askForRice(employee, '4');
   await expect(employee.getByText('Waiting for approval')).toBeVisible();
@@ -135,5 +121,5 @@ test('an employee asks, and the owner approves when the company wants it', async
   await employee.getByRole('button', { name: 'Receive goods' }).click();
   await employee.getByRole('button', { name: 'Add to stock' }).click();
   await expect(employee.getByText('The goods are added to the stock.')).toBeVisible();
-  await context.close();
+  await employee.context().close();
 });

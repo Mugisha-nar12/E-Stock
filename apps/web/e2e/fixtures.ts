@@ -1,6 +1,6 @@
 import { randomInt, randomUUID } from 'node:crypto';
 import AxeBuilder from '@axe-core/playwright';
-import { test as base, expect, type Page } from '@playwright/test';
+import { test as base, expect, type Browser, type Page } from '@playwright/test';
 
 export { expect };
 
@@ -12,8 +12,19 @@ function randomAddress(): string {
   return `10.${String(randomInt(256))}.${String(randomInt(256))}.${String(randomInt(256))}`;
 }
 
-/** Gives each test its own network address, because the API limits requests per address. */
 export const test = base.extend({
+  /** Fails a test when the content security policy stops a part of the app. */
+  page: async ({ page }, use) => {
+    const blocked: string[] = [];
+    page.on('console', (message) => {
+      if (message.text().includes('Content Security Policy')) {
+        blocked.push(message.text());
+      }
+    });
+    await use(page);
+    expect(blocked).toEqual([]);
+  },
+  /** Gives each test its own network address, because the API limits requests per address. */
   // Playwright reads the first parameter, so it must be a pattern even when nothing is needed.
   // eslint-disable-next-line no-empty-pattern
   extraHTTPHeaders: async ({}, use) => {
@@ -93,6 +104,24 @@ export async function invite(page: Page, email: string, role: 'Owner' | 'Manager
   await page.getByLabel('Role').selectOption(role);
   await page.getByRole('button', { name: 'Send invitation' }).click();
   await expect(page.getByText(`We sent an invitation to ${email}.`)).toBeVisible();
+}
+
+/** Invites Eric Mugabo as an Employee of one location. Returns a page in a browser of their own. */
+export async function addEmployee(page: Page, browser: Browser, location: string): Promise<Page> {
+  const email = uniqueEmail('eric');
+  await invite(page, email, 'Employee');
+  // The accessibility check opens a page of its own, which only a full context allows.
+  const employee = await (await browser.newContext()).newPage();
+  await employee.goto(await linkFromEmail(employee, email, 'Join Kigali Traders'));
+  await fillNewAccount(employee, 'Eric Mugabo', 'Create account and join');
+  await expect(employee.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
+
+  await page.reload();
+  await page.getByRole('button', { name: 'Edit Eric Mugabo' }).click();
+  await page.getByLabel(location).check();
+  await page.getByRole('button', { name: 'Save changes' }).click();
+  await expect(page.getByText('Eric Mugabo is updated.')).toBeVisible();
+  return employee;
 }
 
 export async function addLocation(page: Page, name: string, code: string) {

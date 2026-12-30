@@ -3,6 +3,7 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { loadEnv } from 'vite';
 import { defineConfig } from 'vitest/config';
+import { securityHeaders } from './security-headers.js';
 
 const REPOSITORY_ROOT = resolve(import.meta.dirname, '../..');
 
@@ -15,14 +16,16 @@ export default defineConfig(({ mode }) => {
     plugins: [react(), tailwindcss()],
     resolve: { alias: { '@': resolve(import.meta.dirname, 'src') } },
     server: { port: 5173, strictPort: true, proxy },
-    preview: { port: 4173, strictPort: true, proxy },
+    preview: { port: 4173, strictPort: true, proxy, headers: securityHeaders },
     build: {
       rolldownOptions: {
         output: {
           codeSplitting: {
-            // Changes rarely, so browsers can keep it between releases of the app.
+            // These change rarely, so browsers can keep them between releases of the app.
             groups: [
               { name: 'react', test: /node_modules[\\/](react|react-dom|react-router)[\\/]/ },
+              // Its setting has to load with it, before the first schema is made.
+              { name: 'zod', test: /node_modules[\\/]zod[\\/]|src[\\/]lib[\\/]zod-setup/ },
             ],
           },
         },

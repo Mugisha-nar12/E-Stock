@@ -3,6 +3,7 @@ import cookieParser from 'cookie-parser';
 import helmet from 'helmet';
 import { Logger } from 'nestjs-pino';
 import { ApiExceptionFilter } from './common/api-exception.filter.js';
+import { forbidCaching } from './common/no-cache.js';
 import { assignRequestId } from './common/request-id.js';
 import { createValidationPipe } from './common/validation.js';
 import { ENV } from './config/env.module.js';
@@ -15,6 +16,7 @@ export function configureApp(app: NestExpressApplication): void {
   app.use(assignRequestId);
   app.set('trust proxy', app.get<Env>(ENV).TRUSTED_PROXY_COUNT);
   app.use(helmet());
+  app.use(forbidCaching);
   app.use(cookieParser());
   app.useGlobalPipes(createValidationPipe());
   app.useGlobalFilters(new ApiExceptionFilter());

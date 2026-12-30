@@ -165,6 +165,17 @@ describe('accounts', () => {
     });
   });
 
+  it('stops someone from trying many links', async () => {
+    const guesser = visitor();
+    const tryLink = () =>
+      guesser.post('/auth/reset-password', { token: 'a'.repeat(43), password: PASSWORD });
+    for (let attempt = 0; attempt < 50; attempt += 1) {
+      await tryLink().expect(410);
+    }
+
+    expect(errorCode(await tryLink())).toBe('TOO_MANY_REQUESTS');
+  });
+
   describe('password reset', () => {
     it('changes the password and ends every session', async () => {
       const person = await visitor().signUp();
