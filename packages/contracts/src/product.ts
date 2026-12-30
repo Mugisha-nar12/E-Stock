@@ -9,7 +9,7 @@ import {
 import { pageNumberField, pageSchema } from './page.js';
 import { validationMessages } from './validation-messages.js';
 
-const priceField = decimalField({
+export const priceField = decimalField({
   integerDigits: 14,
   decimals: 4,
   error: validationMessages.price,

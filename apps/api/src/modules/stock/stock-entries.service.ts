@@ -3,6 +3,7 @@ import type {
   StockEntry,
   StockReversal,
   StockTransaction,
+  StockTransactionType,
 } from '@e-stock/contracts';
 import { HttpStatus, Injectable, NotFoundException } from '@nestjs/common';
 import { AppException } from '../../common/app.exception.js';
@@ -16,6 +17,14 @@ import {
   type StockChange,
   type StockPosting,
 } from './stock-ledger.js';
+
+/** Entries of transfers, purchases and sales are only undone together with their document. */
+const REVERSIBLE = new Set<StockTransactionType>([
+  'OPENING_BALANCE',
+  'STOCK_IN',
+  'STOCK_OUT',
+  'ADJUSTMENT',
+]);
 
 const withMovements = { movements: true } satisfies Prisma.StockTransactionInclude;
 type SavedTransaction = Prisma.StockTransactionGetPayload<{ include: typeof withMovements }>;
@@ -89,8 +98,7 @@ export class StockEntriesService {
       where: { id: transactionId, companyId: membership.companyId },
       include: withMovements,
     });
-    // A transfer has two ends, so undoing one of them would lose or create stock.
-    if (!original || original.type === 'REVERSAL' || original.transferId) {
+    if (!original || !REVERSIBLE.has(original.type)) {
       throw new NotFoundException('There is no such stock entry to reverse.');
     }
     return this.save(membership, actorUserId, 'stock.reversed', {

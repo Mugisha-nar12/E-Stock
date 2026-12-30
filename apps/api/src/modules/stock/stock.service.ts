@@ -15,6 +15,23 @@ import { matchesSearch } from '../products/product-search.js';
 
 const productFields = { id: true, name: true, sku: true, unit: true } as const;
 
+const documentIds = { transferId: true, purchaseId: true, saleId: true } as const;
+
+/** What made an entry, so that the history can link to it. */
+function toDocument({
+  transferId,
+  purchaseId,
+  saleId,
+}: Record<keyof typeof documentIds, string | null>): StockMovement['transaction']['document'] {
+  if (transferId) {
+    return { type: 'TRANSFER', id: transferId };
+  }
+  if (purchaseId) {
+    return { type: 'PURCHASE', id: purchaseId };
+  }
+  return saleId ? { type: 'SALE', id: saleId } : null;
+}
+
 function selectItem(location: Prisma.StockLocationWhereInput) {
   return {
     ...productFields,
@@ -125,6 +142,7 @@ export class StockService {
             include: {
               postedBy: { select: { user: { select: { fullName: true } } } },
               reversedBy: { select: { id: true } },
+              reversalOf: { select: documentIds },
             },
           },
         },
@@ -149,7 +167,7 @@ export class StockService {
           reference: transaction.reference,
           reason: transaction.reason,
           isReversed: transaction.reversedBy !== null,
-          transferId: transaction.transferId,
+          document: toDocument(transaction.reversalOf ?? transaction),
         },
       })),
       total,

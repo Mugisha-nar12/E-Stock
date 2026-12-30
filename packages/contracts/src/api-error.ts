@@ -35,6 +35,9 @@ export const apiErrorCodeSchema = z.enum([
   'LOCATION_NOT_EMPTY',
   'LOCATION_HAS_TRANSFERS',
   'TRANSFER_CHANGED',
+  'INVOICE_ALREADY_RECORDED',
+  'PURCHASE_STOCK_USED',
+  'ALREADY_CANCELLED',
 ]);
 
 export type ApiErrorCode = z.infer<typeof apiErrorCodeSchema>;

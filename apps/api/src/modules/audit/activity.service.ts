@@ -6,8 +6,8 @@ import {
   type Page,
 } from '@e-stock/contracts';
 import { Injectable } from '@nestjs/common';
+import { purchaseReference, saleReference, transferReference } from '../../common/references.js';
 import { PrismaService } from '../../database/prisma.service.js';
-import { transferReference } from '../transfers/transfer-reference.js';
 
 /** Reads the audit log of one company. */
 @Injectable()
@@ -46,28 +46,45 @@ export class ActivityService {
   private async findNames(companyId: string, ids: string[]): Promise<Map<string, string>> {
     const where = { companyId, id: { in: ids } };
     const named = { where, select: { id: true, name: true } } as const;
-    const [companies, locations, categories, products, invitations, members, entries, transfers] =
-      await Promise.all([
-        this.prisma.company.findMany({
-          where: { id: companyId },
-          select: { id: true, name: true },
-        }),
-        this.prisma.stockLocation.findMany(named),
-        this.prisma.category.findMany(named),
-        this.prisma.product.findMany(named),
-        this.prisma.invitation.findMany({ where, select: { id: true, email: true } }),
-        this.prisma.companyMembership.findMany({
-          where,
-          select: { id: true, user: { select: { fullName: true } } },
-        }),
-        this.prisma.stockTransaction.findMany({
-          where,
-          select: { id: true, movements: { select: { product: { select: { name: true } } } } },
-        }),
-        this.prisma.stockTransfer.findMany({ where, select: { id: true, number: true } }),
-      ]);
+    const numbered = { where, select: { id: true, number: true } } as const;
+    const [
+      companies,
+      locations,
+      categories,
+      products,
+      suppliers,
+      customers,
+      invitations,
+      members,
+      entries,
+      transfers,
+      purchases,
+      sales,
+    ] = await Promise.all([
+      this.prisma.company.findMany({
+        where: { id: companyId },
+        select: { id: true, name: true },
+      }),
+      this.prisma.stockLocation.findMany(named),
+      this.prisma.category.findMany(named),
+      this.prisma.product.findMany(named),
+      this.prisma.supplier.findMany(named),
+      this.prisma.customer.findMany(named),
+      this.prisma.invitation.findMany({ where, select: { id: true, email: true } }),
+      this.prisma.companyMembership.findMany({
+        where,
+        select: { id: true, user: { select: { fullName: true } } },
+      }),
+      this.prisma.stockTransaction.findMany({
+        where,
+        select: { id: true, movements: { select: { product: { select: { name: true } } } } },
+      }),
+      this.prisma.stockTransfer.findMany(numbered),
+      this.prisma.purchase.findMany(numbered),
+      this.prisma.sale.findMany(numbered),
+    ]);
     return new Map([
-      ...[...companies, ...locations, ...categories, ...products].map(
+      ...[...companies, ...locations, ...categories, ...products, ...suppliers, ...customers].map(
         ({ id, name }) => [id, name] as const,
       ),
       ...invitations.map(({ id, email }) => [id, email] as const),
@@ -77,6 +94,8 @@ export class ActivityService {
           [id, movements.map(({ product }) => product.name).join(', ')] as const,
       ),
       ...transfers.map(({ id, number }) => [id, transferReference(number)] as const),
+      ...purchases.map(({ id, number }) => [id, purchaseReference(number)] as const),
+      ...sales.map(({ id, number }) => [id, saleReference(number)] as const),
     ]);
   }
 }

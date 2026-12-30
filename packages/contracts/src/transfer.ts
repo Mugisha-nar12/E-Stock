@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { optionalText, requiredText } from './fields.js';
+import { itemsField } from './items.js';
 import { pageNumberField, pageSchema } from './page.js';
 import {
   quantityAboveZeroField,
@@ -8,8 +9,6 @@ import {
   stockProductSchema,
 } from './stock.js';
 import { validationMessages } from './validation-messages.js';
-
-const MAX_PRODUCTS = 50;
 
 export const transferStatusSchema = z.enum([
   /** An Owner or Manager must approve it first. */
@@ -27,25 +26,13 @@ export type TransferStatus = z.infer<typeof transferStatusSchema>;
 export const transferActionSchema = z.enum(['APPROVE', 'REJECT', 'SEND', 'RECEIVE', 'CANCEL']);
 export type TransferAction = z.infer<typeof transferActionSchema>;
 
-function hasDistinctProducts(items: { productId: string }[]): boolean {
-  return new Set(items.map(({ productId }) => productId)).size === items.length;
-}
-
-function itemsField<Quantity extends z.ZodType>(quantity: Quantity) {
-  return z
-    .array(z.object({ productId: z.uuid(), quantity }))
-    .min(1, validationMessages.noProducts)
-    .max(MAX_PRODUCTS, validationMessages.tooManyProducts)
-    .refine(hasDistinctProducts, { error: validationMessages.duplicateProduct });
-}
-
 export const newTransferSchema = z
   .object({
     requestKey: requestKeyField,
     fromLocationId: z.uuid({ error: validationMessages.required }),
     toLocationId: z.uuid({ error: validationMessages.required }),
     note: optionalText(300),
-    items: itemsField(quantityAboveZeroField),
+    items: itemsField(z.object({ productId: z.uuid(), quantity: quantityAboveZeroField })),
   })
   .refine(({ fromLocationId, toLocationId }) => fromLocationId !== toLocationId, {
     path: ['toLocationId'],
@@ -55,7 +42,9 @@ export type NewTransfer = z.output<typeof newTransferSchema>;
 export type NewTransferInput = z.input<typeof newTransferSchema>;
 
 /** What really left the source. It names every product, with 0 for one that stays behind. */
-export const transferDispatchSchema = z.object({ items: itemsField(quantityField) });
+export const transferDispatchSchema = z.object({
+  items: itemsField(z.object({ productId: z.uuid(), quantity: quantityField })),
+});
 export type TransferDispatch = z.output<typeof transferDispatchSchema>;
 
 /** What really arrived. The note is required when something is missing. */

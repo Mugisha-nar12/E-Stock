@@ -26,6 +26,8 @@ export interface StockPosting {
   reversalOfId?: string;
   /** The transfer that this posting sends or receives. */
   transferId?: string;
+  purchaseId?: string;
+  saleId?: string;
   /** At most one line for each product at a location. */
   lines: StockLine[];
 }
@@ -38,8 +40,8 @@ function compareKeys(a: BalanceKey, b: BalanceKey): number {
 }
 
 /**
- * The only code that changes stock. Transfers post through it, and later purchases and sales too,
- * inside their own transaction, so that a document and its stock are saved together.
+ * The only code that changes stock. Transfers, purchases and sales post through it inside their own
+ * transaction, so that a document and its stock are saved together.
  */
 @Injectable()
 export class StockLedger {
@@ -47,8 +49,9 @@ export class StockLedger {
   async post(
     database: Database,
     membership: ActiveMembership,
-    { type, requestKey, reference, reason, reversalOfId, transferId, lines }: StockPosting,
+    posting: StockPosting,
   ): Promise<string> {
+    const { type, requestKey, reference, reason, lines } = posting;
     const { companyId } = membership;
     const ordered = lines.toSorted(compareKeys);
     const usable = await this.lockPlacesAndProducts(database, membership, ordered);
@@ -101,8 +104,10 @@ export class StockLedger {
         requestKey,
         reference,
         reason,
-        reversalOfId: reversalOfId ?? null,
-        transferId: transferId ?? null,
+        reversalOfId: posting.reversalOfId ?? null,
+        transferId: posting.transferId ?? null,
+        purchaseId: posting.purchaseId ?? null,
+        saleId: posting.saleId ?? null,
         postedById: membership.id,
         postedAt,
       },

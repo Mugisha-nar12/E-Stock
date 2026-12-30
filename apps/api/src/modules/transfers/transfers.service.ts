@@ -9,13 +9,13 @@ import {
   type TransferQuery,
 } from '@e-stock/contracts';
 import { Injectable, NotFoundException } from '@nestjs/common';
+import { transferReference } from '../../common/references.js';
 import { PrismaService } from '../../database/prisma.service.js';
 import type { Prisma } from '../../generated/prisma/client.js';
 import type { ActiveMembership } from '../auth/sessions.service.js';
 import { visibleLocations } from '../locations/location-access.js';
 import { describeParty, visibleTransfers } from './transfer-access.js';
 import { isPossible, mayPerform } from './transfer-actions.js';
-import { transferReference } from './transfer-reference.js';
 
 const place = { select: { id: true, name: true } } as const;
 const person = { select: { user: { select: { fullName: true } } } } as const;

@@ -11,6 +11,8 @@ export const stockTransactionTypeSchema = z.enum([
   'REVERSAL',
   'TRANSFER_OUT',
   'TRANSFER_IN',
+  'PURCHASE',
+  'SALE',
 ]);
 export type StockTransactionType = z.infer<typeof stockTransactionTypeSchema>;
 
@@ -121,8 +123,8 @@ export const stockMovementSchema = z.object({
     reference: z.string().nullable(),
     reason: z.string().nullable(),
     isReversed: z.boolean(),
-    /** The transfer that made this entry. */
-    transferId: z.uuid().nullable(),
+    /** What made this entry, or the entry that it reverses. Empty for one that a person entered. */
+    document: z.object({ type: z.enum(['TRANSFER', 'PURCHASE', 'SALE']), id: z.uuid() }).nullable(),
   }),
 });
 export type StockMovement = z.infer<typeof stockMovementSchema>;
