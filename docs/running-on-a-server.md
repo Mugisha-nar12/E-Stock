@@ -19,33 +19,60 @@ authority, also for the email service, which receives the email addresses of you
 
 You need:
 
-1. **A server** with Ubuntu 24.04, 2 GB of memory or more, 40 GB of disk and a public IPv4 address.
-   Allow connections from the internet to ports 22, 80 and 443 only.
+1. **A server** with Ubuntu 24.04, 2 GB of memory or more, 40 GB of disk and a public IPv4 address. The
+   next part shows how to make one at Gewape Cloud, in Kigali.
 2. **A domain name.** At the company where you bought it, add an `A` record, such as
    `stock.example.com`, that points to the IPv4 address of the server.
 3. **An email service** with SMTP. Add your domain there, and create the DNS records that it asks
    for. Otherwise many emails arrive as spam, or never.
 
+## Make a server at Gewape Cloud
+
+These steps follow [its guides](https://docs.gewape.cloud) of December 2026. The service is paid from
+a balance that you add first. When the balance is zero, the servers stop until you add more, and the
+data is kept. You also pay for a server that is stopped, until you delete it.
+
+1. Sign in at [platform.gewape.cloud](https://platform.gewape.cloud), and add credit to the wallet.
+2. Under **Networking**, open **Security Rules**. Make a group named `e-stock`, with three rules for
+   incoming TCP traffic from the whole internet: ports **2200**, **80** and **443**.
+3. Open **Cloud Servers**, and choose **Create Instance**.
+   - Availability zone: **Kigali**. Do not leave it on _Any_: that can put your data in Kenya.
+   - Operating system: **Ubuntu 24.04 LTS**, with a new system disk of 40 GiB.
+   - Flavor: **g1.small**, with 2 GB of memory.
+   - Security group: `e-stock`.
+   - Login type: **Keypair**. Create a key, and save its file on your computer, for example as
+     `.ssh\e-stock.pem` in your user folder. Whoever has this file can enter the server.
+4. Check the estimated cost, and choose **Create**.
+5. Open the server, choose **Associate Floating IP**, then **Allocate IP**. This is the address for
+   the `A` record.
+
 ## Install
 
-Open PowerShell on your computer and sign in to the server. The hosting company shows the user name:
+Open PowerShell on your computer and sign in to the server. Gewape Cloud uses port 2200. Most other
+companies use port 22, and some use the name `root`:
 
 ```powershell
-ssh root@<IP address of the server>
+ssh -p 2200 -i $HOME\.ssh\e-stock.pem ubuntu@<IP address of the server>
 ```
 
 Everything below runs on the server. Install Docker, and add 2 GB of swap, which building the app
 needs on a small server:
 
 ```sh
-curl -fsSL https://get.docker.com | sh
-fallocate -l 2G /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile
-echo '/swapfile none swap sw 0 0' >> /etc/fstab
+curl -fsSL https://get.docker.com | sudo sh
+sudo usermod -aG docker "$USER"
+sudo fallocate -l 2G /swapfile
+sudo chmod 600 /swapfile
+sudo mkswap /swapfile
+echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
+sudo swapon -a
+exit
 ```
 
-Get the app, and make its settings file:
+Sign in again, so that you may use Docker. Get the app, and make its settings file:
 
 ```sh
+sudo install -d -o "$USER" /opt/e-stock
 git clone https://github.com/Mugisha-nar12/E-Stock.git /opt/e-stock
 cd /opt/e-stock/deploy
 install -m 600 .env.example .env
@@ -56,7 +83,14 @@ nano .env
 Put the long random text in `POSTGRES_PASSWORD`, and fill in the other values. The comments in the
 file explain each one. Keep a copy of this file in a safe place, not in the repository.
 
-Build and start the app. The first time takes several minutes:
+Check that the server can reach the email service, because some hosting companies block email. Use the
+host and port from `SMTP_URL`:
+
+```sh
+nc -zvw 5 smtp-relay.brevo.com 465
+```
+
+It should say `succeeded`. Build and start the app. The first time takes several minutes:
 
 ```sh
 docker compose up -d --build --wait
@@ -66,7 +100,7 @@ docker compose up -d --build --wait
 
 - `https://<your domain>/api/health` answers `"status":"ok"`.
 - Create an account. The email arrives, and not as spam.
-- Restart the server with `reboot`. The app comes back by itself after a minute or two.
+- Restart the server with `sudo reboot`. The app comes back by itself after a minute or two.
 
 If something is wrong, `docker compose ps -a` shows which part does not run, and
 `docker compose logs api` or `docker compose logs web` shows why. Each error on the screen has a
@@ -81,7 +115,7 @@ company.
 Save the database every night at 01:00. The time is that of the server, which is usually UTC:
 
 ```sh
-echo '0 1 * * * root /opt/e-stock/deploy/backup.sh' > /etc/cron.d/e-stock-backup
+echo "0 1 * * * $USER /opt/e-stock/deploy/backup.sh" | sudo tee /etc/cron.d/e-stock-backup
 /opt/e-stock/deploy/backup.sh
 /opt/e-stock/deploy/restore.sh /opt/e-stock/deploy/backups/<name of the file>
 ```
@@ -93,7 +127,7 @@ If the server is lost, the backups on it are lost too. Copy them to your compute
 PowerShell there:
 
 ```powershell
-scp "root@<IP address of the server>:/opt/e-stock/deploy/backups/*.dump" .
+scp -P 2200 -i $HOME\.ssh\e-stock.pem "ubuntu@<IP address of the server>:/opt/e-stock/deploy/backups/*.dump" .
 ```
 
 To go back to a backup, add `--replace`. What was entered after the backup is then no longer in the
