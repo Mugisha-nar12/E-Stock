@@ -68,6 +68,7 @@ test('an owner buys from a new supplier, sells, and cancels both', async ({ page
   await expect(page.getByText('The sale is saved')).toBeVisible();
 
   await page.goto('/purchases');
+  await expect(page.getByRole('link', { name: 'Open PU-1' })).toBeVisible();
   await expectUsablePage(page);
   await page.getByRole('link', { name: 'Open PU-1' }).click();
   await page.getByRole('button', { name: 'Cancel purchase' }).click();
@@ -77,6 +78,7 @@ test('an owner buys from a new supplier, sells, and cancels both', async ({ page
   await expectUsablePage(page);
 
   await page.goto('/sales');
+  await expect(page.getByRole('link', { name: 'Open SA-1' })).toBeVisible();
   await expectUsablePage(page);
   await page.getByRole('link', { name: 'Open SA-1' }).click();
   await page.getByRole('button', { name: 'Cancel sale' }).click();

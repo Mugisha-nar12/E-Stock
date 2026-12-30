@@ -87,6 +87,9 @@ export const stockProductSchema = z.object({
 /** A product with its quantity at the locations that the user may see. */
 export const stockItemSchema = z.object({
   product: stockProductSchema,
+  /** For one unit. `null` when the user may not see what products cost. */
+  purchasePrice: z.string().nullable(),
+  sellingPrice: z.string(),
   /** All shown locations together. */
   quantity: z.string(),
   /** On the way from or to these locations. It is not part of `quantity`. */

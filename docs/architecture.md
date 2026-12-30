@@ -59,6 +59,9 @@ belongs to another company is reported as not found.
 | `stock.correct`     | Yes   | Yes     | No       |
 | `transfers.record`  | Yes   | Yes     | Yes      |
 | `transfers.approve` | Yes   | Yes     | No       |
+| `purchases.manage`  | Yes   | Yes     | No       |
+| `sales.record`      | Yes   | Yes     | Yes      |
+| `sales.manage`      | Yes   | Yes     | No       |
 | `activity.view`     | Yes   | No      | No       |
 
 The table is defined in `packages/contracts/src/permissions.ts`. A company always keeps at least one
@@ -95,8 +98,8 @@ locations, and saves only what the Owner keeps. Names and codes that already exi
 
 ## Stock
 
-`StockLedger.post` in `src/modules/stock/stock-ledger.ts` is the only code that changes stock. A
-later stage that moves stock, such as a sale, calls it inside its own database transaction.
+`StockLedger.post` in `src/modules/stock/stock-ledger.ts` is the only code that changes stock. Transfers,
+purchases and sales call it inside their own database transaction.
 
 - `stock_transactions` holds each entry, and `stock_movements` holds what it changed. Together they
   are the ledger. Database triggers refuse to change or delete them.
@@ -142,6 +145,31 @@ PENDING_APPROVAL ── approve ──> APPROVED ── send ──> IN_TRANSIT 
   transfer.
 - A location with an open transfer cannot be taken out of use. A product that is taken out of use on
   the way can still arrive.
+
+## Purchases and sales
+
+A purchase and a sale have the same shape, so the contracts and the web app call both a trade. Each has
+its own tables and service in `src/modules/trades`. Suppliers and customers work the same way, in
+`src/modules/contacts`.
+
+- There are no drafts. Confirming saves the document, its lines, its stock entry and the audit record
+  in one transaction. When any part is refused, nothing is saved.
+- The API works out every amount. `money.ts` in the contracts multiplies and adds with whole numbers,
+  so the web app shows the same totals. A line is rounded to two decimals with a half going up, and
+  the total adds the rounded lines. A check constraint repeats the calculation for each line.
+- There is no tax, discount or payment, so there is one `total` and no separate subtotal.
+- Confirming a purchase sets the purchase price of its products, at which the stock is valued. An
+  invoice with an older date than another purchase of the product does not change the price.
+- A supplier's invoice number is accepted once, unless the earlier purchase is cancelled.
+- A sale keeps what each product cost at that moment in `sale_items.unit_cost`. The API does not send
+  it to anyone yet.
+- Employees sell at the selling price of the product. Owners and Managers may enter another price.
+- Cancelling reverses the document in full, with a reason. A cancelled purchase gives back the earlier
+  purchase price, unless the price has changed since. It is refused when its stock has already left.
+- A database trigger allows only the change from confirmed to cancelled. Lines never change.
+- The stock entry cannot be reversed from the stock history, only by cancelling its document.
+- Locks are taken in this order: the document, its location, its products, the company row that holds
+  the next number, and the balances.
 
 ## Audit record
 

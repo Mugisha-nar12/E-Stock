@@ -117,6 +117,8 @@ export async function addProduct(page: Page, name: string, sku: string) {
 
 /** Checks a page for accessibility problems and for content wider than the screen. */
 export async function expectUsablePage(page: Page) {
+  // A page is drawn after its code arrives, and an empty page says nothing about the real one.
+  await expect(page.locator('h1')).toBeVisible();
   const { violations } = await new AxeBuilder({ page }).analyze();
   expect(violations).toEqual([]);
 
