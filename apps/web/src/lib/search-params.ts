@@ -1,8 +1,8 @@
 /** Builds the address of a list. Leaves out empty filters and the first page. */
 export function toSearchParams({
-  page,
+  page = 1,
   ...filters
-}: { page: number } & Record<string, string | number | undefined>): URLSearchParams {
+}: { page?: number } & Record<string, string | number | undefined>): URLSearchParams {
   const params = new URLSearchParams();
   for (const [name, value] of Object.entries(filters)) {
     if (value) {

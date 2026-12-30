@@ -62,6 +62,7 @@ belongs to another company is reported as not found.
 | `purchases.manage`  | Yes   | Yes     | No       |
 | `sales.record`      | Yes   | Yes     | Yes      |
 | `sales.manage`      | Yes   | Yes     | No       |
+| `reports.view`      | Yes   | Yes     | No       |
 | `activity.view`     | Yes   | No      | No       |
 
 The table is defined in `packages/contracts/src/permissions.ts`. A company always keeps at least one
@@ -162,7 +163,7 @@ its own tables and service in `src/modules/trades`. Suppliers and customers work
   invoice with an older date than another purchase of the product does not change the price.
 - A supplier's invoice number is accepted once, unless the earlier purchase is cancelled.
 - A sale keeps what each product cost at that moment in `sale_items.unit_cost`. The API does not send
-  it to anyone yet.
+  it to anyone yet, so no report shows profit.
 - Employees sell at the selling price of the product. Owners and Managers may enter another price.
 - Cancelling reverses the document in full, with a reason. A cancelled purchase gives back the earlier
   purchase price, unless the price has changed since. It is refused when its stock has already left.
@@ -170,6 +171,28 @@ its own tables and service in `src/modules/trades`. Suppliers and customers work
 - The stock entry cannot be reversed from the stock history, only by cancelling its document.
 - Locks are taken in this order: the document, its location, its products, the company row that holds
   the next number, and the balances.
+
+## Alerts and reports
+
+`StockLevels` in `src/modules/stock/stock-levels.ts` works out quantities, values and alerts in one
+query. The Stock page, the dashboard and the stock report all use it, so they agree.
+
+- A product in use is `LOW` when its quantity is down to its minimum stock, and `OUT` when there is
+  none. A minimum of 0 never gives a low alert.
+- The minimum belongs to the product, and is compared with all shown locations together. An Owner
+  who looks at one location, or a Manager of one location, compares it with that location alone.
+- Someone who sees a part of the company gets no alert for a product that was never kept there.
+- Stock value is quantity times the current purchase price. Each product is rounded to two decimals,
+  and the total adds the rounded values. Goods in transit are not counted.
+- The movement report adds up the ledger itself: opening plus arrived minus left is the closing
+  quantity. Transfers and reversals count as arrived or left.
+- Purchase and sales reports go by the day on the document and leave out cancelled ones. The totals
+  for each product add up to the same amount.
+- Days follow the time zone of the company, also when its clocks change. See `src/common/days.ts`.
+- A report comes as one answer, not in pages, so that the screen, the paper and the file show the same
+  data. It lists at most 5,000 rows, and its totals always count everything.
+- The browser makes the CSV file from that answer. Text that a spreadsheet would run as a formula gets
+  a quote in front.
 
 ## Audit record
 

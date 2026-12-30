@@ -57,7 +57,7 @@ function SetupSteps() {
       )}
       {options.data && <BusinessStep options={options.data} onSuggested={setSuggestion} />}
       <p>
-        <TextLink to="/company">{t('setup.skip')}</TextLink>
+        <TextLink to="/dashboard">{t('setup.skip')}</TextLink>
       </p>
     </>
   );

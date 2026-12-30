@@ -15,6 +15,7 @@ import { toSearchParams } from '@/lib/search-params';
 import { useFormat } from '@/lib/use-format';
 import { InTransit } from './in-transit';
 import { MovementHistory } from './movement-history';
+import { StockAlertBadge } from './stock-alert-badge';
 import { StockEntryDialog } from './stock-entry-dialog';
 import { readMovementQuery } from './stock-filters';
 import { useStockItem } from './stock-queries';
@@ -78,9 +79,10 @@ function ProductStock({ stock, locations }: ProductStockProps) {
   );
 }
 
-function Balances({ stock: { product, quantity, inTransit, balances } }: { stock: StockItem }) {
+function Balances({ stock }: { stock: StockItem }) {
   const { t } = useTranslation();
   const format = useFormat();
+  const { product, quantity, minimumStock, alert, inTransit, balances } = stock;
   return (
     <>
       <div>
@@ -89,6 +91,12 @@ function Balances({ stock: { product, quantity, inTransit, balances } }: { stock
           {format.quantity(quantity, product.unit)}
         </p>
         <InTransit quantity={inTransit} unit={product.unit} />
+        {alert && (
+          <p className="mt-2 flex flex-wrap items-center gap-2 text-sm text-ink-muted">
+            <StockAlertBadge alert={alert} />
+            {t('stock.minimum', { quantity: format.quantity(minimumStock, product.unit) })}
+          </p>
+        )}
       </div>
       {balances.length > 0 && (
         <DataList

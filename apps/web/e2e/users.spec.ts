@@ -23,6 +23,8 @@ test('an owner invites an employee, promotes them and removes their access', asy
   await employee.goto(await linkFromEmail(employee, email, 'Join Kigali Traders'));
   await expect(employee.getByText('You are invited as Employee.')).toBeVisible();
   await fillNewAccount(employee, 'Eric Mugabo', 'Create account and join');
+  await expect(employee.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
+  await employee.goto('/company');
   await expect(employee.getByText('Only an Owner can change these details.')).toBeVisible();
   await employee.goto('/users');
   await expect(employee.getByText('Your role does not allow this.')).toBeVisible();
@@ -64,11 +66,12 @@ test('a person with an account joins a second company and switches between both'
   await person.getByRole('link', { name: 'Sign in to accept' }).click();
   await signIn(person, email);
   await person.getByRole('button', { name: 'Join company' }).click();
-  await expect(person.getByText('The details of Second Company.')).toBeVisible();
+  await expect(person.getByText('How Second Company is doing now.')).toBeVisible();
 
   await person.getByRole('button', { name: /Switch company/ }).click();
   await person.getByRole('menuitemradio', { name: 'First Company' }).click();
-  await expect(person.getByText('The details of First Company.')).toBeVisible();
+  await expect(person.getByText('How First Company is doing now.')).toBeVisible();
+  await person.goto('/company');
   await expect(person.getByRole('button', { name: 'Save changes' })).toBeVisible();
   await newContext.close();
 });
@@ -94,5 +97,5 @@ test('one person can own several companies', async ({ page }) => {
   await page.goto('/companies');
   await page.getByRole('button', { name: 'Open First Company' }).click();
 
-  await expect(page.getByText('The details of First Company.')).toBeVisible();
+  await expect(page.getByText('How First Company is doing now.')).toBeVisible();
 });

@@ -15,6 +15,8 @@ import { LocationFilter } from '@/features/locations/location-filter';
 import { toSearchParams } from '@/lib/search-params';
 import { useFormat } from '@/lib/use-format';
 import { InTransit } from './in-transit';
+import { StockAlertBadge } from './stock-alert-badge';
+import { StockAlertField } from './stock-alert-field';
 import { readStockQuery } from './stock-filters';
 import { useStock } from './stock-queries';
 
@@ -33,7 +35,7 @@ export function StockPage() {
     <>
       <PageHeader title={t('stock.title')} description={t('stock.description')} />
       <Card className="space-y-5">
-        <div className="grid gap-4 md:grid-cols-3 lg:grid-cols-[2fr_1fr_1fr]">
+        <div className="grid gap-4 sm:grid-cols-2">
           <SearchField
             label={t('products.searchLabel')}
             value={query.search}
@@ -51,6 +53,12 @@ export function StockPage() {
             value={query.locationId}
             onChange={(locationId) => {
               showStock({ locationId });
+            }}
+          />
+          <StockAlertField
+            value={query.alert}
+            onChange={(alert) => {
+              showStock({ alert });
             }}
           />
         </div>
@@ -112,11 +120,14 @@ function StockList({ items }: { items: StockItem[] }) {
         {
           key: 'quantity',
           header: t('stock.quantity'),
-          render: ({ product, quantity, inTransit }) => (
-            <>
+          render: ({ product, quantity, inTransit, alert }) => (
+            <div className="space-y-1 text-right md:text-left">
               {format.quantity(quantity, product.unit)}
               <InTransit quantity={inTransit} unit={product.unit} />
-            </>
+              <div>
+                <StockAlertBadge alert={alert} />
+              </div>
+            </div>
           ),
         },
       ]}

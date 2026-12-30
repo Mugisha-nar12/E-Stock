@@ -1,7 +1,9 @@
 import {
+  isPeriodInOrder,
   stockItemSchema,
   stockMovementPageSchema,
   stockPageSchema,
+  stockSummarySchema,
   stockTransactionSchema,
   type StockFormEntry,
   type StockMovementQuery,
@@ -25,6 +27,18 @@ export function useStock(query: StockQuery) {
   });
 }
 
+export function useStockSummary(locationId: string | undefined) {
+  return useQuery({
+    queryKey: [...stockQueryKey, 'summary', locationId],
+    queryFn: ({ signal }) =>
+      apiGet(`/stock/summary?${toSearchParams({ locationId }).toString()}`, {
+        schema: stockSummarySchema,
+        signal,
+      }),
+    placeholderData: keepPreviousData,
+  });
+}
+
 export function useStockItem(productId: string) {
   return useQuery({
     queryKey: [...stockQueryKey, 'product', productId],
@@ -41,7 +55,8 @@ export function useStockMovements(query: StockMovementQuery) {
         schema: stockMovementPageSchema,
         signal,
       }),
-    placeholderData: keepPreviousData,
+    // The API refuses a period that ends before it starts, and the date field says why.
+    ...(isPeriodInOrder(query) ? { placeholderData: keepPreviousData } : { enabled: false }),
   });
 }
 

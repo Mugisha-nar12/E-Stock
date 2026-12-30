@@ -10,6 +10,7 @@ const badgeVariants = cva(
         primary: 'bg-primary-soft text-primary-strong',
         success: 'bg-success-soft text-success',
         neutral: 'bg-canvas text-ink-muted',
+        warning: 'bg-warning-soft text-warning',
         danger: 'bg-danger-soft text-danger',
       },
     },

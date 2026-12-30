@@ -51,8 +51,29 @@ const accountPages = [
 ];
 
 const companyPages = [
-  { index: true, element: <Navigate to="/company" replace /> },
+  { index: true, element: <Navigate to="/dashboard" replace /> },
   page('company', async () => (await import('@/features/companies/company-page')).CompanyPage),
+  page(
+    'dashboard',
+    async () => (await import('@/features/dashboard/dashboard-page')).DashboardPage,
+  ),
+  page('reports', async () => (await import('@/features/reports/reports-page')).ReportsPage),
+  page(
+    'reports/stock',
+    async () => (await import('@/features/reports/stock-report-page')).StockReportPage,
+  ),
+  page(
+    'reports/movements',
+    async () => (await import('@/features/reports/movement-report-page')).MovementReportPage,
+  ),
+  page(
+    'reports/purchases',
+    async () => (await import('@/features/reports/trade-report-page')).PurchaseReportPage,
+  ),
+  page(
+    'reports/sales',
+    async () => (await import('@/features/reports/trade-report-page')).SalesReportPage,
+  ),
   page('stock', async () => (await import('@/features/stock/stock-page')).StockPage),
   page(
     'stock/:productId',

@@ -27,7 +27,7 @@ export function MovementHistory({
 }: MovementHistoryProps) {
   const movements = useStockMovements(query);
   if (movements.isPending) {
-    return <Loading />;
+    return movements.fetchStatus === 'idle' ? null : <Loading />;
   }
   if (movements.isLoadingError) {
     return <LoadError error={movements.error} onRetry={() => void movements.refetch()} />;

@@ -2,10 +2,12 @@ import type { Permission } from '@e-stock/contracts';
 import {
   ArrowLeftRight,
   Boxes,
+  ChartColumn,
   Building2,
   Contact,
   Factory,
   History,
+  LayoutDashboard,
   MapPin,
   Package,
   Receipt,
@@ -17,7 +19,7 @@ import {
 } from 'lucide-react';
 
 interface NavigationItem {
-  labelKey: `navigation.${'stock' | 'movements' | 'transfers' | 'purchases' | 'sales' | 'products' | 'categories' | 'suppliers' | 'customers' | 'locations' | 'company' | 'users' | 'activity'}`;
+  labelKey: `navigation.${'dashboard' | 'reports' | 'stock' | 'movements' | 'transfers' | 'purchases' | 'sales' | 'products' | 'categories' | 'suppliers' | 'customers' | 'locations' | 'company' | 'users' | 'activity'}`;
   path: string;
   icon: LucideIcon;
   permission: Permission;
@@ -25,6 +27,12 @@ interface NavigationItem {
 
 /** Lists only pages that work. Each stage adds its own. */
 export const navigationItems: readonly NavigationItem[] = [
+  {
+    labelKey: 'navigation.dashboard',
+    path: '/dashboard',
+    icon: LayoutDashboard,
+    permission: 'stock.view',
+  },
   { labelKey: 'navigation.stock', path: '/stock', icon: Boxes, permission: 'stock.view' },
   {
     labelKey: 'navigation.movements',
@@ -45,6 +53,12 @@ export const navigationItems: readonly NavigationItem[] = [
     permission: 'purchases.manage',
   },
   { labelKey: 'navigation.sales', path: '/sales', icon: Receipt, permission: 'sales.record' },
+  {
+    labelKey: 'navigation.reports',
+    path: '/reports',
+    icon: ChartColumn,
+    permission: 'reports.view',
+  },
   {
     labelKey: 'navigation.products',
     path: '/products',

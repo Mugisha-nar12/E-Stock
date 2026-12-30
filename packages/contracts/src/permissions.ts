@@ -34,6 +34,8 @@ export type Permission =
   | 'sales.record'
   /** Change the price in a sale, cancel sales, and change customers. */
   | 'sales.manage'
+  /** See reports about stock, movements, purchases and sales. */
+  | 'reports.view'
   | 'activity.view';
 
 const permissionsByRole: Record<Role, readonly Permission[]> = {
@@ -55,6 +57,7 @@ const permissionsByRole: Record<Role, readonly Permission[]> = {
     'purchases.manage',
     'sales.record',
     'sales.manage',
+    'reports.view',
     'activity.view',
   ],
   MANAGER: [
@@ -71,6 +74,7 @@ const permissionsByRole: Record<Role, readonly Permission[]> = {
     'purchases.manage',
     'sales.record',
     'sales.manage',
+    'reports.view',
   ],
   EMPLOYEE: [
     'company.view',

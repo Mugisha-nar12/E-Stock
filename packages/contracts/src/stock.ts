@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { decimalField, optionalText, requiredText } from './fields.js';
 import { pageNumberField, pageSchema } from './page.js';
+import { isPeriodInOrder, periodFields, periodOrderError } from './period.js';
 import { validationMessages } from './validation-messages.js';
 
 export const stockTransactionTypeSchema = z.enum([
@@ -84,6 +85,17 @@ export const stockProductSchema = z.object({
   unit: z.string(),
 });
 
+/** A product in use that needs attention at the shown locations. */
+export const stockAlertSchema = z.enum([
+  /** There is some, but not more than the minimum stock of the product. */
+  'LOW',
+  'OUT',
+]);
+export type StockAlert = z.infer<typeof stockAlertSchema>;
+
+export const stockAlertFilterSchema = z.enum(['ANY', ...stockAlertSchema.options]);
+export type StockAlertFilter = z.infer<typeof stockAlertFilterSchema>;
+
 /** A product with its quantity at the locations that the user may see. */
 export const stockItemSchema = z.object({
   product: stockProductSchema,
@@ -92,6 +104,8 @@ export const stockItemSchema = z.object({
   sellingPrice: z.string(),
   /** All shown locations together. */
   quantity: z.string(),
+  minimumStock: z.string(),
+  alert: stockAlertSchema.nullable(),
   /** On the way from or to these locations. It is not part of `quantity`. */
   inTransit: z.string(),
   /** Lists only locations where this product has had stock. */
@@ -102,14 +116,33 @@ export const stockItemSchema = z.object({
 export type StockItem = z.infer<typeof stockItemSchema>;
 export const stockPageSchema = pageSchema(stockItemSchema);
 
-export const stockQuerySchema = z.object({
+/** Filters that lists and reports of products share. */
+export const stockSearchFields = {
   /** Part of a name, SKU or barcode. */
   search: z.string().trim().max(100).default(''),
   categoryId: z.uuid().optional(),
   locationId: z.uuid().optional(),
+};
+
+export const stockQuerySchema = z.object({
+  ...stockSearchFields,
+  alert: stockAlertFilterSchema.optional(),
   page: pageNumberField,
 });
 export type StockQuery = z.output<typeof stockQuerySchema>;
+
+export const stockSummaryQuerySchema = z.object({ locationId: z.uuid().optional() });
+export type StockSummaryQuery = z.output<typeof stockSummaryQuerySchema>;
+
+export const stockSummarySchema = z.object({
+  /** Products in use. */
+  productCount: z.number().int(),
+  lowCount: z.number().int(),
+  outCount: z.number().int(),
+  /** At purchase prices. `null` when the user may not see what products cost. */
+  value: z.string().nullable(),
+});
+export type StockSummary = z.infer<typeof stockSummarySchema>;
 
 export const stockMovementSchema = z.object({
   id: z.uuid(),
@@ -133,12 +166,19 @@ export const stockMovementSchema = z.object({
 export type StockMovement = z.infer<typeof stockMovementSchema>;
 export const stockMovementPageSchema = pageSchema(stockMovementSchema);
 
-export const stockMovementQuerySchema = z.object({
+/** The web app reads these from the address, where the days may be in the wrong order. */
+export const stockMovementFieldsSchema = z.object({
   productId: z.uuid().optional(),
   locationId: z.uuid().optional(),
   type: stockTransactionTypeSchema.optional(),
+  from: periodFields.from.optional(),
+  to: periodFields.to.optional(),
   page: pageNumberField,
 });
+export const stockMovementQuerySchema = stockMovementFieldsSchema.refine(
+  isPeriodInOrder,
+  periodOrderError,
+);
 export type StockMovementQuery = z.output<typeof stockMovementQuerySchema>;
 
 /** Any entry that a person can make, for the form that serves them all. */
