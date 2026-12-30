@@ -191,7 +191,10 @@ describe('transfers', () => {
       ['-3', 'TRANSFER_OUT'],
       ['10', 'STOCK_IN'],
     ]);
-    expect(items[0]?.transaction).toMatchObject({ reference: 'TR-1', transferId: asked.id });
+    expect(items[0]?.transaction).toMatchObject({
+      reference: 'TR-1',
+      document: { type: 'TRANSFER', id: asked.id },
+    });
   });
 
   it('records what is missing, and adds only what arrived', async () => {

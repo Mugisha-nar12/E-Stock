@@ -1,4 +1,4 @@
-import type { StockMovement, StockMovementQuery } from '@e-stock/contracts';
+import { roleHasPermission, type StockMovement, type StockMovementQuery } from '@e-stock/contracts';
 import { useTranslation } from 'react-i18next';
 import { Badge } from '@/components/ui/badge';
 import { DataList, type Column } from '@/components/ui/data-list';
@@ -6,7 +6,7 @@ import { LoadError } from '@/components/ui/load-error';
 import { Loading } from '@/components/ui/loading';
 import { Pagination } from '@/components/ui/pagination';
 import { TextLink } from '@/components/ui/text-link';
-import { usePermission } from '@/features/session/use-session';
+import { useActiveCompany, usePermission } from '@/features/session/use-session';
 import { useFormat } from '@/lib/use-format';
 import { ReverseDialog } from './reverse-dialog';
 import { useStockMovements } from './stock-queries';
@@ -115,7 +115,7 @@ function MovementList({ movements, showsProduct, onReversed }: MovementListProps
           header: t('common.actions'),
           render: (movement: StockMovement) =>
             movement.transaction.type !== 'REVERSAL' &&
-            movement.transaction.transferId === null &&
+            movement.transaction.document === null &&
             !movement.transaction.isReversed && (
               <ReverseDialog movement={movement} onReversed={onReversed} />
             ),
@@ -125,20 +125,32 @@ function MovementList({ movements, showsProduct, onReversed }: MovementListProps
   );
 }
 
+const documentPages = {
+  TRANSFER: { path: '/transfers', permission: 'transfers.record' },
+  PURCHASE: { path: '/purchases', permission: 'purchases.manage' },
+  SALE: { path: '/sales', permission: 'sales.record' },
+} as const;
+
 function EntryNotes({ transaction }: Pick<StockMovement, 'transaction'>) {
   const { t } = useTranslation();
-  const { reason, reference, transferId } = transaction;
-  if (transferId) {
-    return (
-      <TextLink to={`/transfers/${transferId}`} className="text-sm">
-        {reference}
-      </TextLink>
-    );
-  }
-  const notes = [reason, reference && t('movements.reference', { reference })].filter(Boolean);
+  const { role } = useActiveCompany();
+  const { reason, reference, document } = transaction;
+  const page = document && documentPages[document.type];
+  const linksToDocument = page !== null && roleHasPermission(role, page.permission);
+  const notes = [
+    reason,
+    !linksToDocument && reference && t('movements.reference', { reference }),
+  ].filter(Boolean);
   return (
-    notes.length > 0 && (
-      <p className="text-sm font-normal wrap-anywhere text-ink-muted">{notes.join(' · ')}</p>
-    )
+    <>
+      {linksToDocument && (
+        <TextLink to={`${page.path}/${document?.id ?? ''}`} className="text-sm">
+          {reference}
+        </TextLink>
+      )}
+      {notes.length > 0 && (
+        <p className="text-sm font-normal wrap-anywhere text-ink-muted">{notes.join(' · ')}</p>
+      )}
+    </>
   );
 }

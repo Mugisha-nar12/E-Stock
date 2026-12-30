@@ -54,6 +54,8 @@ enum StockTransactionType {
   REVERSAL
   TRANSFER_OUT
   TRANSFER_IN
+  PURCHASE
+  SALE
 
   @@map("stock_transaction_type")
 }
@@ -68,6 +70,14 @@ enum TransferStatus {
   CANCELLED
 
   @@map("transfer_status")
+}
+
+/// Purchases and sales are saved when they are confirmed. Cancelling one reverses its stock.
+enum TradeStatus {
+  CONFIRMED
+  CANCELLED
+
+  @@map("trade_status")
 }
 
 enum EmailTokenPurpose {
@@ -108,6 +118,8 @@ model Company {
   /// Whether an Owner or Manager must approve the transfers that Employees request.
   transfersNeedApproval Boolean  @default(false) @map("transfers_need_approval")
   lastTransferNumber    Int      @default(0) @map("last_transfer_number")
+  lastPurchaseNumber    Int      @default(0) @map("last_purchase_number")
+  lastSaleNumber        Int      @default(0) @map("last_sale_number")
   createdAt             DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt             DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
@@ -124,6 +136,13 @@ model Company {
   transfers         StockTransfer[]
   transferItems     StockTransferItem[]
   transferEvents    StockTransferEvent[]
+
+  suppliers     Supplier[]
+  customers     Customer[]
+  purchases     Purchase[]
+  purchaseItems PurchaseItem[]
+  sales         Sale[]
+  saleItems     SaleItem[]
 
   @@map("companies")
 }
@@ -147,6 +166,11 @@ model CompanyMembership {
   stockTransactions StockTransaction[]
   transfers         StockTransfer[]
   transferEvents    StockTransferEvent[]
+
+  purchases          Purchase[] @relation("PurchaseCreator")
+  cancelledPurchases Purchase[] @relation("PurchaseCanceller")
+  sales              Sale[]     @relation("SaleCreator")
+  cancelledSales     Sale[]     @relation("SaleCanceller")
 
   @@unique([companyId, userId])
   // Targets for composite foreign keys, which stop links across companies and users.
@@ -228,6 +252,8 @@ model StockLocation {
   stockMovements StockMovement[]
   transfersOut   StockTransfer[] @relation("TransferSource")
   transfersIn    StockTransfer[] @relation("TransferDestination")
+  purchases      Purchase[]
+  sales          Sale[]
 
   @@unique([companyId, code])
   @@unique([companyId, id])
@@ -290,6 +316,8 @@ model Product {
   stockBalances  StockBalance[]
   stockMovements StockMovement[]
   transferItems  StockTransferItem[]
+  purchaseItems  PurchaseItem[]
+  saleItems      SaleItem[]
 
   @@unique([companyId, sku])
   @@unique([companyId, barcode])
@@ -333,6 +361,8 @@ model StockTransaction {
   reversalOfId String?              @map("reversal_of_id") @db.Uuid
   /// The transfer that this entry sends or receives.
   transferId   String?              @map("transfer_id") @db.Uuid
+  purchaseId   String?              @map("purchase_id") @db.Uuid
+  saleId       String?              @map("sale_id") @db.Uuid
   postedAt     DateTime             @map("posted_at") @db.Timestamptz(3)
 
   company    Company           @relation(fields: [companyId], references: [id], onDelete: Restrict)
@@ -340,12 +370,17 @@ model StockTransaction {
   reversalOf StockTransaction? @relation("Reversal", fields: [companyId, reversalOfId], references: [companyId, id], onDelete: Restrict, onUpdate: Restrict)
   reversedBy StockTransaction? @relation("Reversal")
   transfer   StockTransfer?    @relation(fields: [companyId, transferId], references: [companyId, id], onDelete: Restrict, onUpdate: Restrict)
+  purchase   Purchase?         @relation(fields: [companyId, purchaseId], references: [companyId, id], onDelete: Restrict, onUpdate: Restrict)
+  sale       Sale?             @relation(fields: [companyId, saleId], references: [companyId, id], onDelete: Restrict, onUpdate: Restrict)
   movements  StockMovement[]
 
   @@unique([companyId, id])
   @@unique([companyId, reversalOfId])
   // A transfer leaves once and arrives once.
   @@unique([companyId, transferId, type])
+  // A purchase or sale changes the stock once. Cancelling it reverses that entry.
+  @@unique([companyId, purchaseId])
+  @@unique([companyId, saleId])
   @@unique([postedById, requestKey])
   @@index([companyId, postedById])
   @@map("stock_transactions")
@@ -451,6 +486,180 @@ model StockTransferEvent {
   @@unique([companyId, transferId, status])
   @@index([companyId, doneById])
   @@map("stock_transfer_events")
+}
+
+/// Never deleted, only taken out of use, so that old purchases keep their supplier.
+model Supplier {
+  id        String       @id @default(uuid(7)) @db.Uuid
+  companyId String       @map("company_id") @db.Uuid
+  name      String       @db.VarChar(160)
+  phone     String?      @db.VarChar(40)
+  email     String?      @db.VarChar(254)
+  address   String?      @db.VarChar(300)
+  status    RecordStatus @default(ACTIVE)
+  createdAt DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  company   Company    @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  purchases Purchase[]
+
+  @@unique([companyId, id])
+  @@index([companyId, status, name])
+  @@map("suppliers")
+}
+
+/// Never deleted, only taken out of use, so that old sales keep their customer.
+model Customer {
+  id        String       @id @default(uuid(7)) @db.Uuid
+  companyId String       @map("company_id") @db.Uuid
+  name      String       @db.VarChar(160)
+  phone     String?      @db.VarChar(40)
+  email     String?      @db.VarChar(254)
+  address   String?      @db.VarChar(300)
+  status    RecordStatus @default(ACTIVE)
+  createdAt DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  company Company @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  sales   Sale[]
+
+  @@unique([companyId, id])
+  @@index([companyId, status, name])
+  @@map("customers")
+}
+
+/// Products bought from a supplier. It never changes, except that it can be cancelled once.
+model Purchase {
+  id            String      @id @default(uuid(7)) @db.Uuid
+  companyId     String      @map("company_id") @db.Uuid
+  /// Counts up in each company, and is shown as PU-1.
+  number        Int
+  locationId    String      @map("location_id") @db.Uuid
+  supplierId    String?     @map("supplier_id") @db.Uuid
+  /// The number on the paper invoice or receipt.
+  invoiceNumber String?     @map("invoice_number") @db.VarChar(80)
+  purchaseDate  DateTime    @map("purchase_date") @db.Date
+  /// The sum of the lines. There is no tax or discount.
+  total         Decimal     @db.Decimal(18, 2)
+  note          String?     @db.VarChar(300)
+  status        TradeStatus @default(CONFIRMED)
+  createdById   String      @map("created_by_id") @db.Uuid
+  /// Chosen by the browser, so that a double click or a retry is saved once.
+  requestKey    String      @map("request_key") @db.Uuid
+  createdAt     DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+  cancelledById String?     @map("cancelled_by_id") @db.Uuid
+  cancelledAt   DateTime?   @map("cancelled_at") @db.Timestamptz(3)
+  cancelReason  String?     @map("cancel_reason") @db.VarChar(300)
+
+  company          Company            @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  location         StockLocation      @relation(fields: [companyId, locationId], references: [companyId, id], onDelete: Restrict)
+  supplier         Supplier?          @relation(fields: [companyId, supplierId], references: [companyId, id], onDelete: Restrict, onUpdate: Restrict)
+  createdBy        CompanyMembership  @relation("PurchaseCreator", fields: [companyId, createdById], references: [companyId, id], onDelete: Restrict)
+  cancelledBy      CompanyMembership? @relation("PurchaseCanceller", fields: [companyId, cancelledById], references: [companyId, id], onDelete: Restrict, onUpdate: Restrict)
+  items            PurchaseItem[]
+  stockTransaction StockTransaction?
+
+  @@unique([companyId, id])
+  @@unique([companyId, number])
+  @@unique([createdById, requestKey])
+  // Entering an invoice twice would add its products to the stock twice.
+  @@unique([companyId, supplierId, invoiceNumber], map: "purchases_one_per_invoice", where: raw("status = 'CONFIRMED'"))
+  @@index([companyId, purchaseDate])
+  @@index([companyId, locationId])
+  @@index([companyId, supplierId])
+  @@index([companyId, createdById])
+  @@index([companyId, cancelledById])
+  @@map("purchases")
+}
+
+/// Append-only, like the purchase it belongs to.
+model PurchaseItem {
+  companyId     String   @map("company_id") @db.Uuid
+  purchaseId    String   @map("purchase_id") @db.Uuid
+  productId     String   @map("product_id") @db.Uuid
+  /// The place in the list, as it was entered.
+  position      Int
+  quantity      Decimal  @db.Decimal(18, 3)
+  unitCost      Decimal  @map("unit_cost") @db.Decimal(18, 4)
+  /// The purchase price of the product before this purchase replaced it. Empty when it did not.
+  replacedPrice Decimal? @map("replaced_price") @db.Decimal(18, 4)
+  /// Quantity times price, rounded to two decimals, which a check constraint enforces.
+  lineTotal     Decimal  @map("line_total") @db.Decimal(18, 2)
+
+  company  Company  @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  purchase Purchase @relation(fields: [companyId, purchaseId], references: [companyId, id], onDelete: Restrict)
+  product  Product  @relation(fields: [companyId, productId], references: [companyId, id], onDelete: Restrict)
+
+  @@id([purchaseId, productId])
+  @@index([companyId, purchaseId])
+  @@index([companyId, productId])
+  @@map("purchase_items")
+}
+
+/// Products sold. It never changes, except that it can be cancelled once.
+model Sale {
+  id            String      @id @default(uuid(7)) @db.Uuid
+  companyId     String      @map("company_id") @db.Uuid
+  /// Counts up in each company, and is shown as SA-1.
+  number        Int
+  locationId    String      @map("location_id") @db.Uuid
+  customerId    String?     @map("customer_id") @db.Uuid
+  /// The number on the paper invoice or receipt.
+  invoiceNumber String?     @map("invoice_number") @db.VarChar(80)
+  saleDate      DateTime    @map("sale_date") @db.Date
+  /// The sum of the lines. There is no tax or discount.
+  total         Decimal     @db.Decimal(18, 2)
+  note          String?     @db.VarChar(300)
+  status        TradeStatus @default(CONFIRMED)
+  createdById   String      @map("created_by_id") @db.Uuid
+  /// Chosen by the browser, so that a double click or a retry is saved once.
+  requestKey    String      @map("request_key") @db.Uuid
+  createdAt     DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+  cancelledById String?     @map("cancelled_by_id") @db.Uuid
+  cancelledAt   DateTime?   @map("cancelled_at") @db.Timestamptz(3)
+  cancelReason  String?     @map("cancel_reason") @db.VarChar(300)
+
+  company          Company            @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  location         StockLocation      @relation(fields: [companyId, locationId], references: [companyId, id], onDelete: Restrict)
+  customer         Customer?          @relation(fields: [companyId, customerId], references: [companyId, id], onDelete: Restrict, onUpdate: Restrict)
+  createdBy        CompanyMembership  @relation("SaleCreator", fields: [companyId, createdById], references: [companyId, id], onDelete: Restrict)
+  cancelledBy      CompanyMembership? @relation("SaleCanceller", fields: [companyId, cancelledById], references: [companyId, id], onDelete: Restrict, onUpdate: Restrict)
+  items            SaleItem[]
+  stockTransaction StockTransaction?
+
+  @@unique([companyId, id])
+  @@unique([companyId, number])
+  @@unique([createdById, requestKey])
+  @@index([companyId, saleDate])
+  @@index([companyId, locationId])
+  @@index([companyId, customerId])
+  @@index([companyId, createdById])
+  @@index([companyId, cancelledById])
+  @@map("sales")
+}
+
+/// Append-only, like the sale it belongs to.
+model SaleItem {
+  companyId String  @map("company_id") @db.Uuid
+  saleId    String  @map("sale_id") @db.Uuid
+  productId String  @map("product_id") @db.Uuid
+  /// The place in the list, as it was entered.
+  position  Int
+  quantity  Decimal @db.Decimal(18, 3)
+  unitPrice Decimal @map("unit_price") @db.Decimal(18, 4)
+  /// What the product cost the company when it was sold. Only Owners and Managers may see it.
+  unitCost  Decimal @map("unit_cost") @db.Decimal(18, 4)
+  /// Quantity times price, rounded to two decimals, which a check constraint enforces.
+  lineTotal Decimal @map("line_total") @db.Decimal(18, 2)
+
+  company Company @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  sale    Sale    @relation(fields: [companyId, saleId], references: [companyId, id], onDelete: Restrict)
+  product Product @relation(fields: [companyId, productId], references: [companyId, id], onDelete: Restrict)
+
+  @@id([saleId, productId])
+  @@index([companyId, saleId])
+  @@index([companyId, productId])
+  @@map("sale_items")
 }
 
 /// Append-only. A database trigger refuses updates and deletes.

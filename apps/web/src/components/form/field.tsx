@@ -17,7 +17,7 @@ export interface ControlProps {
 }
 
 export const controlClassName =
-  'block min-h-11 w-full rounded-lg border border-control bg-surface px-3 py-2 text-base aria-invalid:border-danger';
+  'block min-h-11 w-full rounded-lg border border-control bg-surface px-3 py-2 text-base aria-invalid:border-danger [&[readonly]]:bg-canvas';
 
 /** Connects a label, hint and error message to a form control. */
 export function Field({

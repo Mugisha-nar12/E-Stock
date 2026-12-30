@@ -6,9 +6,11 @@ import type { Env } from './config/env.js';
 import { DatabaseModule } from './database/database.module.js';
 import { AuthModule } from './modules/auth/auth.module.js';
 import { CompaniesModule } from './modules/companies/companies.module.js';
+import { ContactsModule } from './modules/contacts/contacts.module.js';
 import { LocationsModule } from './modules/locations/locations.module.js';
 import { ProductsModule } from './modules/products/products.module.js';
 import { StockModule } from './modules/stock/stock.module.js';
+import { TradesModule } from './modules/trades/trades.module.js';
 import { TransfersModule } from './modules/transfers/transfers.module.js';
 import { SetupModule } from './modules/setup/setup.module.js';
 import { HealthModule } from './modules/health/health.module.js';
@@ -28,6 +30,8 @@ export class AppModule {
         ProductsModule,
         StockModule,
         TransfersModule,
+        ContactsModule,
+        TradesModule,
         SetupModule,
         HealthModule,
       ],

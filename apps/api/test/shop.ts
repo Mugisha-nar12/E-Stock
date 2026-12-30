@@ -52,3 +52,11 @@ export async function addStaff(
   await owner.patch(`/members/${id}`, { locationIds }).expect(200);
   return person;
 }
+
+export const contactInput = {
+  name: 'Kigali Wholesale',
+  phone: null,
+  email: null,
+  address: null,
+  status: 'ACTIVE',
+};

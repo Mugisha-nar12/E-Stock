@@ -28,6 +28,12 @@ export type Permission =
   | 'transfers.record'
   /** Approve or reject what Employees request. */
   | 'transfers.approve'
+  /** Record and cancel purchases, and manage suppliers. */
+  | 'purchases.manage'
+  /** Record sales at the usual prices, and add customers. */
+  | 'sales.record'
+  /** Change the price in a sale, cancel sales, and change customers. */
+  | 'sales.manage'
   | 'activity.view';
 
 const permissionsByRole: Record<Role, readonly Permission[]> = {
@@ -46,6 +52,9 @@ const permissionsByRole: Record<Role, readonly Permission[]> = {
     'stock.correct',
     'transfers.record',
     'transfers.approve',
+    'purchases.manage',
+    'sales.record',
+    'sales.manage',
     'activity.view',
   ],
   MANAGER: [
@@ -59,6 +68,9 @@ const permissionsByRole: Record<Role, readonly Permission[]> = {
     'stock.correct',
     'transfers.record',
     'transfers.approve',
+    'purchases.manage',
+    'sales.record',
+    'sales.manage',
   ],
   EMPLOYEE: [
     'company.view',
@@ -67,6 +79,7 @@ const permissionsByRole: Record<Role, readonly Permission[]> = {
     'stock.view',
     'stock.record',
     'transfers.record',
+    'sales.record',
   ],
 };
 

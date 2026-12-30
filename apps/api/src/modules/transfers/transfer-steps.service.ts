@@ -11,16 +11,17 @@ import {
 } from '@e-stock/contracts';
 import { ForbiddenException, HttpStatus, Injectable, NotFoundException } from '@nestjs/common';
 import { AppException } from '../../common/app.exception.js';
+import { transferReference } from '../../common/references.js';
 import { ValidationFailedException } from '../../common/validation.js';
 import { isUniqueViolation } from '../../database/errors.js';
 import { PrismaService, type Database } from '../../database/prisma.service.js';
 import { Prisma } from '../../generated/prisma/client.js';
 import { AuditService } from '../audit/audit.service.js';
 import type { ActiveMembership } from '../auth/sessions.service.js';
+import { refuseItems, requireStock, type ItemQuantity } from '../stock/item-checks.js';
 import { STOCK_TRANSACTION_OPTIONS, StockLedger } from '../stock/stock-ledger.js';
 import { describeParty, visibleTransfers } from './transfer-access.js';
 import { isPossible, mayPerform, transitions } from './transfer-actions.js';
-import { transferReference } from './transfer-reference.js';
 
 const activityOf = {
   PENDING_APPROVAL: 'transfer.requested',
@@ -34,30 +35,11 @@ const activityOf = {
 const withItems = { items: { orderBy: { position: 'asc' } } } satisfies Prisma.StockTransferInclude;
 type TransferRecord = Prisma.StockTransferGetPayload<{ include: typeof withItems }>;
 
-interface ItemQuantity {
-  productId: string;
-  quantity: Prisma.Decimal;
-}
-
 function toQuantities(items: { productId: string; quantity: string }[]): ItemQuantity[] {
   return items.map(({ productId, quantity }) => ({
     productId,
     quantity: new Prisma.Decimal(quantity),
   }));
-}
-
-/** Refuses the form, with the message beside each item for which `isWrong` is true. */
-function refuseItems(
-  items: ItemQuantity[],
-  message: string,
-  isWrong: (item: ItemQuantity) => boolean,
-): void {
-  const details = items.flatMap((item, index) =>
-    isWrong(item) ? [{ path: `items.${String(index)}.quantity`, message }] : [],
-  );
-  if (details.length > 0) {
-    throw new ValidationFailedException(details);
-  }
 }
 
 /** Requires a quantity for each product of the transfer, up to the limit for that product. */
@@ -157,7 +139,7 @@ export class TransferStepsService {
       if (items.every(({ quantity }) => quantity.isZero())) {
         refuseItems(items, validationMessages.nothingToSend, () => true);
       }
-      await this.requireStock(database, membership, transfer.fromLocationId, items);
+      await requireStock(database, membership.companyId, transfer.fromLocationId, items);
       await this.postStock(database, membership, transfer, 'TRANSFER_OUT', items);
       for (const { productId, quantity } of items) {
         await database.stockTransferItem.update({
@@ -212,7 +194,7 @@ export class TransferStepsService {
     const items = toQuantities(transfer.items);
     await this.lockLocations(database, membership, { fromLocationId, toLocationId });
     await this.requireProducts(database, companyId, items);
-    await this.requireStock(database, membership, fromLocationId, items);
+    await requireStock(database, companyId, fromLocationId, items);
 
     // Locks the company row last, so that two requests get different numbers.
     const { lastTransferNumber: number, transfersNeedApproval } = await database.company.update({
@@ -317,22 +299,6 @@ export class TransferStepsService {
     if (count < items.length) {
       throw new NotFoundException('A product is not in your company.');
     }
-  }
-
-  /** Names each product that the source cannot supply. The ledger checks again when it posts. */
-  private async requireStock(
-    database: Database,
-    { companyId }: ActiveMembership,
-    locationId: string,
-    items: ItemQuantity[],
-  ): Promise<void> {
-    const balances = await database.stockBalance.findMany({
-      where: { companyId, locationId, productId: { in: items.map(({ productId }) => productId) } },
-    });
-    const available = new Map(balances.map(({ productId, quantity }) => [productId, quantity]));
-    refuseItems(items, validationMessages.notEnoughStock, ({ productId, quantity }) =>
-      quantity.greaterThan(available.get(productId) ?? 0),
-    );
   }
 
   /** Makes others wait until this step is saved, then checks that the step is still allowed. */

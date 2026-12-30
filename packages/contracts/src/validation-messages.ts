@@ -23,4 +23,8 @@ export const validationMessages = {
   noProducts: 'validation.noProducts',
   tooManyProducts: 'validation.tooManyProducts',
   duplicateProduct: 'validation.duplicateProduct',
+  notInUse: 'validation.notInUse',
+  dateInFuture: 'validation.dateInFuture',
+  amountTooLarge: 'validation.amountTooLarge',
+  priceNotAllowed: 'validation.priceNotAllowed',
 } as const;

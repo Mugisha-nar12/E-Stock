@@ -11,6 +11,8 @@ export const stockTransactionTypeSchema = z.enum([
   'REVERSAL',
   'TRANSFER_OUT',
   'TRANSFER_IN',
+  'PURCHASE',
+  'SALE',
 ]);
 export type StockTransactionType = z.infer<typeof stockTransactionTypeSchema>;
 
@@ -85,6 +87,9 @@ export const stockProductSchema = z.object({
 /** A product with its quantity at the locations that the user may see. */
 export const stockItemSchema = z.object({
   product: stockProductSchema,
+  /** For one unit. `null` when the user may not see what products cost. */
+  purchasePrice: z.string().nullable(),
+  sellingPrice: z.string(),
   /** All shown locations together. */
   quantity: z.string(),
   /** On the way from or to these locations. It is not part of `quantity`. */
@@ -121,8 +126,8 @@ export const stockMovementSchema = z.object({
     reference: z.string().nullable(),
     reason: z.string().nullable(),
     isReversed: z.boolean(),
-    /** The transfer that made this entry. */
-    transferId: z.uuid().nullable(),
+    /** What made this entry, or the entry that it reverses. Empty for one that a person entered. */
+    document: z.object({ type: z.enum(['TRANSFER', 'PURCHASE', 'SALE']), id: z.uuid() }).nullable(),
   }),
 });
 export type StockMovement = z.infer<typeof stockMovementSchema>;

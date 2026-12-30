@@ -117,6 +117,7 @@ test('an employee asks, and the owner approves when the company wants it', async
   await expect(employee.getByRole('button', { name: 'Approve' })).toBeHidden();
 
   await page.goto('/transfers?status=PENDING_APPROVAL');
+  await expect(page.getByRole('link', { name: 'Open TR-1' })).toBeVisible();
   await expectUsablePage(page);
   await page.getByRole('link', { name: 'Open TR-1' }).click();
   await page.getByRole('button', { name: 'Reject' }).click();
