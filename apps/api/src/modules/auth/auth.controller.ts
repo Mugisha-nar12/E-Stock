@@ -13,7 +13,7 @@ import { Body, Controller, Get, HttpCode, HttpStatus, Post, Req, Res } from '@ne
 import type { Request, Response } from 'express';
 import { CurrentSession, Public, SignedIn } from './access.decorators.js';
 import { AuthService } from './auth.service.js';
-import { LimitEmails, LimitPasswordGuesses } from './rate-limit.js';
+import { LimitEmails, LimitLinkUse, LimitPasswordGuesses } from './rate-limit.js';
 import { SessionCookie } from './session-cookie.js';
 import { SessionsService, type ActiveSession } from './sessions.service.js';
 
@@ -41,6 +41,7 @@ export class AuthController {
 
   @Post('sign-up/complete')
   @Public()
+  @LimitLinkUse()
   @HttpCode(HttpStatus.NO_CONTENT)
   async completeSignUp(
     @Body({ schema: completeSignUpSchema }) input: CompleteSignUp,
@@ -84,6 +85,7 @@ export class AuthController {
 
   @Post('reset-password')
   @Public()
+  @LimitLinkUse()
   @HttpCode(HttpStatus.NO_CONTENT)
   async resetPassword(@Body({ schema: resetPasswordSchema }) input: ResetPassword): Promise<void> {
     await this.auth.resetPassword(input);

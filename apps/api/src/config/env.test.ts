@@ -39,6 +39,7 @@ describe('parseEnv', () => {
     ],
     ['a port out of range', { ...required, API_PORT: '70000' }],
     ['a web address without a scheme', { ...required, WEB_ORIGIN: 'app.example.test' }],
+    ['an unprotected cookie on an HTTPS site', { ...required, COOKIE_SECURE: 'false' }],
     ['an unknown log level', { ...required, LOG_LEVEL: 'loud' }],
   ])('rejects %s', (_case, input) => {
     expect(() => parseEnv(input)).toThrow('The environment settings are not valid.');
