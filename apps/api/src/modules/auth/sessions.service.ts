@@ -16,6 +16,7 @@ export interface ActiveMembership {
   companyId: string;
   companyName: string;
   currency: string;
+  timeZone: string;
   role: Role;
 }
 
@@ -64,6 +65,7 @@ export class SessionsService {
               companyId: activeMembership.companyId,
               companyName: activeMembership.company.name,
               currency: activeMembership.company.currency,
+              timeZone: activeMembership.company.timeZone,
               role: activeMembership.role,
             }
           : null,
@@ -127,6 +129,7 @@ export class SessionsService {
         name: membership.companyName,
         role: membership.role,
         currency: membership.currency,
+        timeZone: membership.timeZone,
       },
       companies: memberships.map(({ company, role }) => ({
         id: company.id,

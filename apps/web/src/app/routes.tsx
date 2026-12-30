@@ -53,6 +53,13 @@ const accountPages = [
 const companyPages = [
   { index: true, element: <Navigate to="/company" replace /> },
   page('company', async () => (await import('@/features/companies/company-page')).CompanyPage),
+  page('stock', async () => (await import('@/features/stock/stock-page')).StockPage),
+  page(
+    'stock/:productId',
+    async () => (await import('@/features/stock/product-stock-page')).ProductStockPage,
+  ),
+  page('movements', async () => (await import('@/features/stock/movements-page')).MovementsPage),
+  page('activity', async () => (await import('@/features/activity/activity-page')).ActivityPage),
   page('products', async () => (await import('@/features/products/products-page')).ProductsPage),
   page(
     'products/new',

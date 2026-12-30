@@ -8,12 +8,13 @@ import {
 } from '@e-stock/contracts';
 import { HttpStatus, Injectable, NotFoundException } from '@nestjs/common';
 import { AppException } from '../../common/app.exception.js';
-import { escapeSearch, isForeignKeyViolation, isUniqueViolation } from '../../database/errors.js';
+import { isForeignKeyViolation, isUniqueViolation } from '../../database/errors.js';
 import { PrismaService } from '../../database/prisma.service.js';
 import type { Prisma, Product as ProductRow } from '../../generated/prisma/client.js';
 import { AuditService } from '../audit/audit.service.js';
 import { describeChanges } from '../audit/changes.js';
 import type { ActiveMembership } from '../auth/sessions.service.js';
+import { matchesSearch } from './product-search.js';
 
 const withCategory = {
   category: { select: { id: true, name: true } },
@@ -81,12 +82,11 @@ function toConflict(error: unknown): unknown {
 }
 
 function matching(companyId: string, query: ProductQuery): Prisma.ProductWhereInput {
-  const contains = { contains: escapeSearch(query.search), mode: 'insensitive' } as const;
   return {
     companyId,
     status: query.status,
     ...(query.categoryId && { categoryId: query.categoryId }),
-    ...(query.search && { OR: [{ name: contains }, { sku: contains }, { barcode: contains }] }),
+    ...matchesSearch(query.search),
   };
 }
 

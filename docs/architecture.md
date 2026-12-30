@@ -54,6 +54,10 @@ belongs to another company is reported as not found.
 | `products.view`     | Yes   | Yes     | Yes      |
 | `products.manage`   | Yes   | Yes     | No       |
 | `products.viewCost` | Yes   | Yes     | No       |
+| `stock.view`        | Yes   | Yes     | Yes      |
+| `stock.record`      | Yes   | Yes     | Yes      |
+| `stock.correct`     | Yes   | Yes     | No       |
+| `activity.view`     | Yes   | No      | No       |
 
 The table is defined in `packages/contracts/src/permissions.ts`. A company always keeps at least one
 active Owner.
@@ -87,10 +91,30 @@ locations, and saves only what the Owner keeps. Names and codes that already exi
 - Without a key, or when the service fails, words in the description choose a built-in list.
 - An answer from the AI is checked against the same rules as a request, and is never saved directly.
 
+## Stock
+
+`StockLedger.post` in `src/modules/stock/stock-ledger.ts` is the only code that changes stock. A
+later stage that moves stock, such as a sale, calls it inside its own database transaction.
+
+- `stock_transactions` holds each entry, and `stock_movements` holds what it changed. Together they
+  are the ledger. Database triggers refuse to change or delete them.
+- `stock_balances` holds the current quantity of a product at a location, for fast reading. Adding up
+  the movements always gives the same number.
+- An entry locks its locations, products and balances, always in the same order, until it is saved.
+  Entries for the same stock wait for each other, so none is lost and the last item leaves once.
+- Stock never goes below zero. The ledger checks this, and so does a database constraint.
+- A mistake is reversed with an opposite entry, once. The original stays in the history.
+- A count records the quantity that was found. The ledger works out the difference while the balance
+  is locked.
+- Opening stock is accepted only before any other movement of the product at that location.
+- Each entry carries a `requestKey` from the browser. The same request sent twice is saved once.
+- Products and locations that are not in use accept no new stock. A location must be empty before it
+  is taken out of use.
+
 ## Audit record
 
 `AuditService` saves sensitive actions in the same transaction as the change. A database trigger
-refuses to change or delete the records.
+refuses to change or delete the records. Owners read them on the Activity page.
 
 ## Settings
 

@@ -1,0 +1,65 @@
+import { stockTransactionTypeSchema, type StockMovementQuery } from '@e-stock/contracts';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useSearchParams } from 'react-router';
+import { SelectField } from '@/components/form/select-field';
+import { PageHeader } from '@/components/page-header';
+import { Card } from '@/components/ui/card';
+import { SuccessNotice } from '@/components/ui/success-notice';
+import { LocationFilter } from '@/features/locations/location-filter';
+import { MovementHistory } from './movement-history';
+import { readMovementQuery, toSearchParams } from './stock-filters';
+
+export function MovementsPage() {
+  const { t } = useTranslation();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [isReversed, setIsReversed] = useState(false);
+  const { type, locationId, page } = readMovementQuery(searchParams);
+  const query = { type, locationId, page };
+
+  const showMovements = (change: Partial<StockMovementQuery>) => {
+    setSearchParams(toSearchParams({ ...query, page: 1, ...change }));
+  };
+
+  return (
+    <>
+      <PageHeader title={t('movements.title')} description={t('movements.description')} />
+      {isReversed && <SuccessNotice message={t('movements.reversedMessage')} />}
+      <Card className="space-y-5">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <LocationFilter
+            value={locationId}
+            onChange={(id) => {
+              showMovements({ locationId: id });
+            }}
+          />
+          <SelectField
+            label={t('movements.type')}
+            value={type ?? ''}
+            onChange={(event) => {
+              const { data } = stockTransactionTypeSchema.safeParse(event.target.value);
+              showMovements({ type: data });
+            }}
+          >
+            <option value="">{t('movements.allTypes')}</option>
+            {stockTransactionTypeSchema.options.map((option) => (
+              <option key={option} value={option}>
+                {t(`movements.types.${option}`)}
+              </option>
+            ))}
+          </SelectField>
+        </div>
+        <MovementHistory
+          query={query}
+          onPageChange={(next) => {
+            showMovements({ page: next });
+          }}
+          onReversed={() => {
+            setIsReversed(true);
+          }}
+          emptyText={t(type || locationId ? 'movements.noMatches' : 'movements.empty')}
+        />
+      </Card>
+    </>
+  );
+}

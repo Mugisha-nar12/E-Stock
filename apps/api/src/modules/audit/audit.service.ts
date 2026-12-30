@@ -1,32 +1,23 @@
+import type { ActivityAction } from '@e-stock/contracts';
 import { Injectable } from '@nestjs/common';
 import type { Database } from '../../database/prisma.service.js';
 import type { Prisma } from '../../generated/prisma/client.js';
 
-export type AuditAction =
-  | 'user.signed_up'
-  | 'user.password_reset'
-  | 'user.password_changed'
-  | 'company.created'
-  | 'company.updated'
-  | 'invitation.sent'
-  | 'invitation.resent'
-  | 'invitation.revoked'
-  | 'member.joined'
-  | 'member.updated'
-  | 'location.created'
-  | 'location.updated'
-  | 'category.created'
-  | 'category.updated'
-  | 'category.deleted'
-  | 'product.created'
-  | 'product.updated';
+export type AuditAction = ActivityAction;
 
 interface AuditEntry {
   action: AuditAction;
   actorUserId: string;
   companyId?: string;
   entityType:
-    'user' | 'company' | 'invitation' | 'membership' | 'location' | 'category' | 'product';
+    | 'user'
+    | 'company'
+    | 'invitation'
+    | 'membership'
+    | 'location'
+    | 'category'
+    | 'product'
+    | 'stock_transaction';
   entityId: string;
   /** Never put passwords, tokens or other secrets here. */
   metadata?: Prisma.InputJsonObject;

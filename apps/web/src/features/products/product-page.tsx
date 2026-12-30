@@ -1,7 +1,8 @@
 import type { Product } from '@e-stock/contracts';
 import { useTranslation } from 'react-i18next';
-import { useParams } from 'react-router';
+import { Link, useParams } from 'react-router';
 import { PageHeader } from '@/components/page-header';
+import { buttonClassName } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { LoadError } from '@/components/ui/load-error';
 import { Loading } from '@/components/ui/loading';
@@ -30,6 +31,14 @@ export function ProductPage() {
           <PageHeader
             title={product.data.name}
             description={t('products.detailsDescription', { sku: product.data.sku })}
+            action={
+              <Link
+                to={`/stock/${productId}`}
+                className={buttonClassName({ variant: 'secondary' })}
+              >
+                {t('products.seeStock')}
+              </Link>
+            }
           />
           <Card>
             {canManage ? (

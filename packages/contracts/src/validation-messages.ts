@@ -14,4 +14,5 @@ export const validationMessages = {
   code: 'validation.code',
   price: 'validation.price',
   quantity: 'validation.quantity',
+  quantityZero: 'validation.quantityZero',
 } as const;

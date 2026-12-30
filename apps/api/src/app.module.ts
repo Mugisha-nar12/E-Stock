@@ -8,6 +8,7 @@ import { AuthModule } from './modules/auth/auth.module.js';
 import { CompaniesModule } from './modules/companies/companies.module.js';
 import { LocationsModule } from './modules/locations/locations.module.js';
 import { ProductsModule } from './modules/products/products.module.js';
+import { StockModule } from './modules/stock/stock.module.js';
 import { SetupModule } from './modules/setup/setup.module.js';
 import { HealthModule } from './modules/health/health.module.js';
 
@@ -24,6 +25,7 @@ export class AppModule {
         CompaniesModule,
         LocationsModule,
         ProductsModule,
+        StockModule,
         SetupModule,
         HealthModule,
       ],

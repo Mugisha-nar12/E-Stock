@@ -116,6 +116,9 @@ export class LocationsService {
         if (!current) {
           throw new NotFoundException('This location is not in your company.');
         }
+        if (input.status === 'INACTIVE') {
+          await this.requireEmpty(transaction, companyId, locationId);
+        }
         const location = await transaction.stockLocation.update({
           where,
           data: input,
@@ -143,6 +146,28 @@ export class LocationsService {
       });
     } catch (error) {
       throw toConflict(error);
+    }
+  }
+
+  /** Stock entries lock the location too, so none can arrive between this check and the change. */
+  private async requireEmpty(
+    transaction: Database,
+    companyId: string,
+    locationId: string,
+  ): Promise<void> {
+    await transaction.$queryRaw`
+      SELECT id FROM stock_locations
+      WHERE id = ${locationId}::uuid AND company_id = ${companyId}::uuid
+      FOR UPDATE`;
+    const remaining = await transaction.stockBalance.count({
+      where: { companyId, locationId, quantity: { gt: 0 } },
+    });
+    if (remaining > 0) {
+      throw new AppException(
+        'LOCATION_NOT_EMPTY',
+        HttpStatus.CONFLICT,
+        'This location still has stock.',
+      );
     }
   }
 }
