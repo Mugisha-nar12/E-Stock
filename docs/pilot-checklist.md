@@ -1,7 +1,8 @@
 # Try it with your own business
 
 These steps follow one real day of work. They take about 45 minutes. Do them on the device that each
-person will really use. Mark what works, and write down everything that is wrong, slow or unclear.
+person will really use. The app on your own computer opens only there, so step 8 needs the app
+[online](running-on-a-server.md). Without it, use a private browser window for the Employee. Mark what works, and write down everything that is wrong, slow or unclear.
 
 ## Prepare
 

@@ -5,10 +5,10 @@
 	encode zstd gzip
 
 	handle /api/* {
-		reverse_proxy localhost:3000
+		reverse_proxy api:3000
 	}
 
-	root * {$WEB_FOLDER}
+	root * /srv
 
 	# The same as in apps/web/security-headers.ts, which the browser tests check.
 	header {

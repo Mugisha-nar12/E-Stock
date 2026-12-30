@@ -125,5 +125,5 @@ GitHub runs all of these on every pull request.
 | `apps/api`           | NestJS API, Prisma schema and migrations                                                                                                                                      |
 | `apps/web`           | React web app                                                                                                                                                                 |
 | `packages/contracts` | Request and response rules shared by the API and the web app                                                                                                                  |
-| `deploy`             | Setup of the web server                                                                                                                                                       |
+| `deploy`             | Setup for a server                                                                                                                                                            |
 | `docs`               | [Architecture](docs/architecture.md), [interface guide](docs/interface-guide.md), [running on a server](docs/running-on-a-server.md), [steps to try](docs/pilot-checklist.md) |
