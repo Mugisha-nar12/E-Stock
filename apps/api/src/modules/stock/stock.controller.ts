@@ -4,6 +4,7 @@ import {
   stockMovementQuerySchema,
   stockQuerySchema,
   stockReversalSchema,
+  stockSummaryQuerySchema,
   type Page,
   type StockCorrection,
   type StockEntry,
@@ -12,6 +13,8 @@ import {
   type StockMovementQuery,
   type StockQuery,
   type StockReversal,
+  type StockSummary,
+  type StockSummaryQuery,
   type StockTransaction,
 } from '@e-stock/contracts';
 import { Body, Controller, Get, Param, ParseUUIDPipe, Post, Query } from '@nestjs/common';
@@ -34,6 +37,15 @@ export class StockController {
     @Query({ schema: stockQuerySchema }) query: StockQuery,
   ): Promise<Page<StockItem>> {
     return this.stock.list(membership, query);
+  }
+
+  @Get('summary')
+  @RequirePermission('stock.view')
+  summary(
+    @CurrentMembership() membership: ActiveMembership,
+    @Query({ schema: stockSummaryQuerySchema }) { locationId }: StockSummaryQuery,
+  ): Promise<StockSummary> {
+    return this.stock.summary(membership, locationId);
   }
 
   @Get('products/:productId')

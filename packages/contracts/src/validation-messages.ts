@@ -25,6 +25,7 @@ export const validationMessages = {
   duplicateProduct: 'validation.duplicateProduct',
   notInUse: 'validation.notInUse',
   dateInFuture: 'validation.dateInFuture',
+  periodOrder: 'validation.periodOrder',
   amountTooLarge: 'validation.amountTooLarge',
   priceNotAllowed: 'validation.priceNotAllowed',
 } as const;
