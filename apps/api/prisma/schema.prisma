@@ -44,6 +44,18 @@ enum RecordStatus {
   @@map("record_status")
 }
 
+enum StockTransactionType {
+  OPENING_BALANCE
+  STOCK_IN
+  STOCK_OUT
+  /// The difference between the recorded quantity and a count.
+  ADJUSTMENT
+  /// Undoes another transaction with opposite movements.
+  REVERSAL
+
+  @@map("stock_transaction_type")
+}
+
 enum EmailTokenPurpose {
   SIGN_UP
   PASSWORD_RESET
@@ -89,6 +101,10 @@ model Company {
   categories  Category[]
   products    Product[]
 
+  stockBalances     StockBalance[]
+  stockTransactions StockTransaction[]
+  stockMovements    StockMovement[]
+
   @@map("companies")
 }
 
@@ -108,6 +124,7 @@ model CompanyMembership {
 
   assignedLocations MembershipLocation[]
   managedLocations  StockLocation[]
+  stockTransactions StockTransaction[]
 
   @@unique([companyId, userId])
   // Targets for composite foreign keys, which stop links across companies and users.
@@ -185,6 +202,9 @@ model StockLocation {
   manager     CompanyMembership?   @relation(fields: [companyId, managerMembershipId], references: [companyId, id], onDelete: Restrict)
   memberships MembershipLocation[]
 
+  stockBalances  StockBalance[]
+  stockMovements StockMovement[]
+
   @@unique([companyId, code])
   @@unique([companyId, id])
   @@index([companyId, managerMembershipId])
@@ -243,12 +263,87 @@ model Product {
   company  Company   @relation(fields: [companyId], references: [id], onDelete: Restrict)
   category Category? @relation(fields: [companyId, categoryId], references: [companyId, id], onDelete: Restrict)
 
+  stockBalances  StockBalance[]
+  stockMovements StockMovement[]
+
   @@unique([companyId, sku])
   @@unique([companyId, barcode])
   @@unique([companyId, id])
   @@index([companyId, categoryId])
   @@index([companyId, status, name])
   @@map("products")
+}
+
+/// The current quantity of a product at a location, kept for fast reading. The movements are the
+/// source of truth, and only StockLedger writes here. A row exists once there has been a movement.
+model StockBalance {
+  companyId  String   @map("company_id") @db.Uuid
+  locationId String   @map("location_id") @db.Uuid
+  productId  String   @map("product_id") @db.Uuid
+  /// Never below zero, which a check constraint enforces.
+  quantity   Decimal  @default(0) @db.Decimal(18, 3)
+  updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  company  Company       @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  location StockLocation @relation(fields: [companyId, locationId], references: [companyId, id], onDelete: Restrict)
+  product  Product       @relation(fields: [companyId, productId], references: [companyId, id], onDelete: Restrict)
+
+  @@id([locationId, productId])
+  @@index([companyId, productId])
+  @@index([companyId, locationId])
+  @@map("stock_balances")
+}
+
+/// One stock entry, with a movement for each product. Append-only, like its movements.
+model StockTransaction {
+  id           String               @id @default(uuid(7)) @db.Uuid
+  companyId    String               @map("company_id") @db.Uuid
+  type         StockTransactionType
+  /// A number from another document, such as a delivery note.
+  reference    String?              @db.VarChar(80)
+  reason       String?              @db.VarChar(300)
+  postedById   String               @map("posted_by_id") @db.Uuid
+  /// Chosen by the browser for each entry, so that a double click or a retry is saved once.
+  requestKey   String               @map("request_key") @db.Uuid
+  reversalOfId String?              @map("reversal_of_id") @db.Uuid
+  postedAt     DateTime             @map("posted_at") @db.Timestamptz(3)
+
+  company    Company           @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  postedBy   CompanyMembership @relation(fields: [companyId, postedById], references: [companyId, id], onDelete: Restrict)
+  reversalOf StockTransaction? @relation("Reversal", fields: [companyId, reversalOfId], references: [companyId, id], onDelete: Restrict, onUpdate: Restrict)
+  reversedBy StockTransaction? @relation("Reversal")
+  movements  StockMovement[]
+
+  @@unique([companyId, id])
+  @@unique([companyId, reversalOfId])
+  @@unique([postedById, requestKey])
+  @@index([companyId, postedById])
+  @@map("stock_transactions")
+}
+
+/// The stock ledger. Append-only: a database trigger refuses updates and deletes.
+model StockMovement {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  companyId      String   @map("company_id") @db.Uuid
+  transactionId  String   @map("transaction_id") @db.Uuid
+  locationId     String   @map("location_id") @db.Uuid
+  productId      String   @map("product_id") @db.Uuid
+  /// Above zero for stock that arrived, below zero for stock that left.
+  quantityChange Decimal  @map("quantity_change") @db.Decimal(18, 3)
+  balanceAfter   Decimal  @map("balance_after") @db.Decimal(18, 3)
+  /// The same time as the transaction, repeated here so that history can use an index.
+  postedAt       DateTime @map("posted_at") @db.Timestamptz(3)
+
+  company     Company          @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  transaction StockTransaction @relation(fields: [companyId, transactionId], references: [companyId, id], onDelete: Restrict)
+  location    StockLocation    @relation(fields: [companyId, locationId], references: [companyId, id], onDelete: Restrict)
+  product     Product          @relation(fields: [companyId, productId], references: [companyId, id], onDelete: Restrict)
+
+  @@index([companyId, transactionId])
+  @@index([companyId, postedAt])
+  @@index([companyId, productId, postedAt])
+  @@index([companyId, locationId, postedAt])
+  @@map("stock_movements")
 }
 
 /// Append-only. A database trigger refuses updates and deletes.

@@ -1,4 +1,6 @@
 import {
+  addLocation,
+  addProduct,
   expect,
   expectUsablePage,
   fillNewAccount,
@@ -8,27 +10,6 @@ import {
   test,
   uniqueEmail,
 } from './fixtures';
-import type { Page } from '@playwright/test';
-
-async function addLocation(page: Page, name: string, code: string) {
-  await page.goto('/locations');
-  await page.getByRole('button', { name: 'Add location' }).click();
-  await page.getByLabel('Name').fill(name);
-  await page.getByLabel('Code').fill(code);
-  await page.getByRole('dialog').getByRole('button', { name: 'Add location' }).click();
-  await expect(page.getByText(`${name} is saved.`)).toBeVisible();
-}
-
-async function addProduct(page: Page, name: string, sku: string) {
-  await page.goto('/products/new');
-  await page.getByLabel('Name').fill(name);
-  await page.getByLabel('SKU').fill(sku);
-  await page.getByLabel('Unit').fill('kg');
-  await page.getByLabel('Purchase price').fill('900');
-  await page.getByLabel('Selling price').fill('1200.50');
-  await page.getByRole('button', { name: 'Add product' }).click();
-  await expect(page.getByText(`${name} is added.`)).toBeVisible();
-}
 
 test('an owner sets up a location, a category and products', async ({ page }) => {
   await signUpOwner(page, 'Kigali Traders');

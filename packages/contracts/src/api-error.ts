@@ -26,6 +26,13 @@ export const apiErrorCodeSchema = z.enum([
   'CATEGORY_IN_USE',
   'SKU_TAKEN',
   'BARCODE_TAKEN',
+  'INSUFFICIENT_STOCK',
+  'OPENING_STOCK_EXISTS',
+  'STOCK_UNCHANGED',
+  'STOCK_NOT_IN_USE',
+  'ALREADY_REVERSED',
+  'REQUEST_KEY_REUSED',
+  'LOCATION_NOT_EMPTY',
 ]);
 
 export type ApiErrorCode = z.infer<typeof apiErrorCodeSchema>;

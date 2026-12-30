@@ -1,4 +1,5 @@
 export * from './account.js';
+export * from './activity.js';
 export * from './api-error.js';
 export * from './auth.js';
 export * from './category.js';
@@ -10,5 +11,6 @@ export * from './page.js';
 export * from './permissions.js';
 export * from './product.js';
 export * from './setup.js';
+export * from './stock.js';
 export { recordStatusSchema, type RecordStatus } from './fields.js';
 export * from './validation-messages.js';

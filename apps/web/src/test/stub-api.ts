@@ -15,7 +15,7 @@ export function createSession(role: Role = 'OWNER'): CurrentSession {
       fullName: 'Aline Uwase',
       email: 'aline@example.test',
     },
-    activeCompany: { ...company, currency: 'RWF' },
+    activeCompany: { ...company, currency: 'RWF', timeZone: 'Africa/Kigali' },
     companies: [company],
   };
 }

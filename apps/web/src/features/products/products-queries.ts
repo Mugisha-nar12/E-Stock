@@ -6,7 +6,7 @@ import {
 } from '@e-stock/contracts';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiGet, apiSend } from '@/lib/api-client';
-import { categoriesQueryKey, productsQueryKey } from '@/lib/query-keys';
+import { categoriesQueryKey, productsQueryKey, stockQueryKey } from '@/lib/query-keys';
 import { toSearchParams } from './product-filters';
 
 export function useProducts(query: ProductQuery) {
@@ -41,6 +41,7 @@ export function useSaveProduct(productId?: string) {
       void queryClient.invalidateQueries({ queryKey: productsQueryKey });
       // Categories show how many products they have.
       void queryClient.invalidateQueries({ queryKey: categoriesQueryKey });
+      void queryClient.invalidateQueries({ queryKey: stockQueryKey });
     },
   });
 }

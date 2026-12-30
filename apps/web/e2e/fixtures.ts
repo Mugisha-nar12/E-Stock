@@ -95,6 +95,26 @@ export async function invite(page: Page, email: string, role: 'Owner' | 'Manager
   await expect(page.getByText(`We sent an invitation to ${email}.`)).toBeVisible();
 }
 
+export async function addLocation(page: Page, name: string, code: string) {
+  await page.goto('/locations');
+  await page.getByRole('button', { name: 'Add location' }).click();
+  await page.getByLabel('Name').fill(name);
+  await page.getByLabel('Code').fill(code);
+  await page.getByRole('dialog').getByRole('button', { name: 'Add location' }).click();
+  await expect(page.getByText(`${name} is saved.`)).toBeVisible();
+}
+
+export async function addProduct(page: Page, name: string, sku: string) {
+  await page.goto('/products/new');
+  await page.getByLabel('Name').fill(name);
+  await page.getByLabel('SKU').fill(sku);
+  await page.getByLabel('Unit').fill('kg');
+  await page.getByLabel('Purchase price').fill('900');
+  await page.getByLabel('Selling price').fill('1200.50');
+  await page.getByRole('button', { name: 'Add product' }).click();
+  await expect(page.getByText(`${name} is added.`)).toBeVisible();
+}
+
 /** Checks a page for accessibility problems and for content wider than the screen. */
 export async function expectUsablePage(page: Page) {
   const { violations } = await new AxeBuilder({ page }).analyze();

@@ -1,7 +1,7 @@
 import { locationListSchema, locationSchema, type LocationInput } from '@e-stock/contracts';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiGet, apiSend } from '@/lib/api-client';
-import { locationsQueryKey } from '@/lib/query-keys';
+import { locationsQueryKey, stockQueryKey } from '@/lib/query-keys';
 
 /** The locations this person may see. */
 export function useLocations() {
@@ -21,6 +21,8 @@ export function useSaveLocation(locationId: string | undefined) {
         : apiSend('POST', '/locations', { body, schema: locationSchema }),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: locationsQueryKey });
+      // Stock shows the names of locations.
+      void queryClient.invalidateQueries({ queryKey: stockQueryKey });
     },
   });
 }

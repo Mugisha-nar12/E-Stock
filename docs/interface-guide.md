@@ -40,6 +40,7 @@ Colours are named tokens in `apps/web/src/index.css`. Use the names, such as `bg
 | `EditButton`                                        | The edit action of one row, named after its record                  |
 | `ConfirmDialog`                                     | Asks before an action that cannot be undone                         |
 | `NoAccess`                                          | Replaces a page that the role does not allow                        |
+| `SearchField`                                       | A search that runs on Enter or its button                           |
 | `Form`, `TextField`, `PasswordField`, `SelectField` | Forms with labels, hints and errors                                 |
 | `TextAreaField`                                     | A form field for a few sentences                                    |
 

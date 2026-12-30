@@ -18,7 +18,13 @@ export type Permission =
   | 'products.view'
   | 'products.manage'
   /** See what products cost the company. */
-  | 'products.viewCost';
+  | 'products.viewCost'
+  | 'stock.view'
+  /** Record stock that arrives or leaves. */
+  | 'stock.record'
+  /** Enter opening stock, correct a quantity after a count, and reverse entries. */
+  | 'stock.correct'
+  | 'activity.view';
 
 const permissionsByRole: Record<Role, readonly Permission[]> = {
   OWNER: [
@@ -31,6 +37,10 @@ const permissionsByRole: Record<Role, readonly Permission[]> = {
     'products.view',
     'products.manage',
     'products.viewCost',
+    'stock.view',
+    'stock.record',
+    'stock.correct',
+    'activity.view',
   ],
   MANAGER: [
     'company.view',
@@ -38,8 +48,11 @@ const permissionsByRole: Record<Role, readonly Permission[]> = {
     'products.view',
     'products.manage',
     'products.viewCost',
+    'stock.view',
+    'stock.record',
+    'stock.correct',
   ],
-  EMPLOYEE: ['company.view', 'locations.view', 'products.view'],
+  EMPLOYEE: ['company.view', 'locations.view', 'products.view', 'stock.view', 'stock.record'],
 };
 
 /** Other roles work only in the locations assigned to them. */

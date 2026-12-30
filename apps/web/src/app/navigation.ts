@@ -1,8 +1,18 @@
 import type { Permission } from '@e-stock/contracts';
-import { Building2, MapPin, Package, Tags, Users, type LucideIcon } from 'lucide-react';
+import {
+  ArrowLeftRight,
+  Boxes,
+  Building2,
+  History,
+  MapPin,
+  Package,
+  Tags,
+  Users,
+  type LucideIcon,
+} from 'lucide-react';
 
 interface NavigationItem {
-  labelKey: `navigation.${'products' | 'categories' | 'locations' | 'company' | 'users'}`;
+  labelKey: `navigation.${'stock' | 'movements' | 'products' | 'categories' | 'locations' | 'company' | 'users' | 'activity'}`;
   path: string;
   icon: LucideIcon;
   permission: Permission;
@@ -10,6 +20,13 @@ interface NavigationItem {
 
 /** Lists only pages that work. Each stage adds its own. */
 export const navigationItems: readonly NavigationItem[] = [
+  { labelKey: 'navigation.stock', path: '/stock', icon: Boxes, permission: 'stock.view' },
+  {
+    labelKey: 'navigation.movements',
+    path: '/movements',
+    icon: ArrowLeftRight,
+    permission: 'stock.view',
+  },
   {
     labelKey: 'navigation.products',
     path: '/products',
@@ -35,4 +52,10 @@ export const navigationItems: readonly NavigationItem[] = [
     permission: 'company.view',
   },
   { labelKey: 'navigation.users', path: '/users', icon: Users, permission: 'members.manage' },
+  {
+    labelKey: 'navigation.activity',
+    path: '/activity',
+    icon: History,
+    permission: 'activity.view',
+  },
 ];
