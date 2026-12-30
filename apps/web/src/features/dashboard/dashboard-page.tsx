@@ -27,15 +27,20 @@ export function DashboardPage() {
 
   return (
     <>
-      <PageHeader title={t('dashboard.title')} description={t('dashboard.description', { name })} />
-      <div className="sm:max-w-xs">
-        <LocationFilter
-          value={locationId}
-          onChange={(id) => {
-            setSearchParams(toSearchParams({ locationId: id }));
-          }}
-        />
-      </div>
+      <PageHeader
+        title={t('dashboard.title')}
+        description={t('dashboard.description', { name })}
+        action={
+          <div className="sm:min-w-60">
+            <LocationFilter
+              value={locationId}
+              onChange={(id) => {
+                setSearchParams(toSearchParams({ locationId: id }));
+              }}
+            />
+          </div>
+        }
+      />
       {summary.isPending && <Loading />}
       {summary.isLoadingError && (
         <LoadError error={summary.error} onRetry={() => void summary.refetch()} />
@@ -44,11 +49,16 @@ export function DashboardPage() {
       {summary.data && summary.data.productCount > 0 && (
         <>
           <Figures summary={summary.data} locationId={locationId} />
+          {/* Two separate columns, so that a short list leaves no gap above the next one. */}
           <div className="grid items-start gap-6 lg:grid-cols-2">
-            <StockAlerts locationId={locationId} />
-            <RecentMovements locationId={locationId} />
-            {canSell && <RecentTrades kind="sale" locationId={locationId} />}
-            {canBuy && <RecentTrades kind="purchase" locationId={locationId} />}
+            <div className="space-y-6">
+              <StockAlerts locationId={locationId} />
+              {canSell && <RecentTrades kind="sale" locationId={locationId} />}
+            </div>
+            <div className="space-y-6">
+              <RecentMovements locationId={locationId} />
+              {canBuy && <RecentTrades kind="purchase" locationId={locationId} />}
+            </div>
           </div>
         </>
       )}
@@ -84,23 +94,41 @@ function Figures({ summary, locationId }: FiguresProps) {
       </TextLink>
     );
   return (
-    <dl className={cn('grid grid-cols-2 gap-4 sm:grid-cols-3', value !== null && 'lg:grid-cols-5')}>
+    <dl
+      className={cn(
+        'grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-line bg-line md:grid-cols-3',
+        value !== null && 'lg:grid-cols-5',
+      )}
+    >
       {value !== null && (
         <Figure
           label={t('dashboard.stockValue')}
           value={format.price(value)}
           className="col-span-full lg:col-span-2"
+          valueClassName="text-3xl"
         >
           {t('dashboard.stockValueHint')}
         </Figure>
       )}
-      <Figure label={t('dashboard.products')} value={format.count(productCount)}>
+      <Figure
+        label={t('dashboard.products')}
+        value={format.count(productCount)}
+        className="col-span-2 md:col-span-1"
+      >
         <TextLink to="/products">{t('dashboard.see.products')}</TextLink>
       </Figure>
-      <Figure label={t('stock.alerts.LOW')} value={format.count(lowCount)}>
+      <Figure
+        label={t('stock.alerts.LOW')}
+        value={format.count(lowCount)}
+        valueClassName={cn(lowCount > 0 && 'text-warning')}
+      >
         {stockLink('LOW', lowCount)}
       </Figure>
-      <Figure label={t('stock.alerts.OUT')} value={format.count(outCount)}>
+      <Figure
+        label={t('stock.alerts.OUT')}
+        value={format.count(outCount)}
+        valueClassName={cn(outCount > 0 && 'text-danger')}
+      >
         {stockLink('OUT', outCount)}
       </Figure>
     </dl>
@@ -111,14 +139,22 @@ interface FigureProps {
   label: string;
   value: string;
   className?: string;
+  valueClassName?: string;
   children: ReactNode;
 }
 
-function Figure({ label, value, className, children }: FigureProps) {
+function Figure({ label, value, className, valueClassName, children }: FigureProps) {
   return (
-    <div className={cn('rounded-xl border border-line bg-surface p-4', className)}>
+    <div className={cn('bg-surface p-4 sm:p-5', className)}>
       <dt className="text-sm text-ink-muted">{label}</dt>
-      <dd className="text-2xl font-semibold tracking-tight wrap-anywhere">{value}</dd>
+      <dd
+        className={cn(
+          'mt-1 text-2xl font-semibold tracking-tight wrap-anywhere tabular-nums',
+          valueClassName,
+        )}
+      >
+        {value}
+      </dd>
       {children && <dd className="mt-1 text-sm text-ink-muted">{children}</dd>}
     </div>
   );

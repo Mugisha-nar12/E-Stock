@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useParams } from 'react-router';
 import { PageHeader } from '@/components/page-header';
+import { BackLink } from '@/components/ui/back-link';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { DataList, type Column } from '@/components/ui/data-list';
@@ -29,7 +30,7 @@ export function TransferPage() {
   const transfer = useTransfer(transferId);
   return (
     <>
-      <TextLink to="/transfers">{t('transfers.back')}</TextLink>
+      <BackLink to="/transfers">{t('transfers.back')}</BackLink>
       {transfer.isPending && <Loading />}
       {transfer.isLoadingError && (
         <LoadError error={transfer.error} onRetry={() => void transfer.refetch()} />
@@ -154,6 +155,7 @@ function ItemList({ items }: { items: TransferItem[] }) {
   ): Column<TransferItem> => ({
     key,
     header,
+    isNumeric: true,
     render: (item) => format.quantity(item[key] ?? '0', item.product.unit),
   });
 

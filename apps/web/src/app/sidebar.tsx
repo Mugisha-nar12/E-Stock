@@ -16,7 +16,7 @@ export function Sidebar() {
   return (
     <aside
       className={cn(
-        'sticky top-0 hidden h-dvh shrink-0 flex-col gap-6 overflow-y-auto border-r border-line bg-surface p-3 md:flex lg:w-64 print:hidden',
+        'sticky top-0 hidden h-dvh shrink-0 flex-col gap-4 overflow-y-auto border-r border-line bg-surface p-3 md:flex lg:w-64 print:hidden',
         isExpanded ? 'md:w-56' : 'md:w-18',
       )}
     >

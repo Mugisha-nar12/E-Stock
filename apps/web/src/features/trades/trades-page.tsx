@@ -150,7 +150,8 @@ function TradeList({ kind, trades }: { kind: TradeKind; trades: Trade[] }) {
         {
           key: 'total',
           header: t('trades.total'),
-          render: ({ total }) => <span className="tabular-nums">{format.price(total)}</span>,
+          isNumeric: true,
+          render: ({ total }) => format.price(total),
         },
         {
           key: 'status',

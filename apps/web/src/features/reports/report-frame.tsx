@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PageHeader } from '@/components/page-header';
+import { BackLink } from '@/components/ui/back-link';
 import { Card } from '@/components/ui/card';
 import { NoAccess } from '@/components/ui/no-access';
-import { TextLink } from '@/components/ui/text-link';
 import { useLocations } from '@/features/locations/locations-queries';
 import { useActiveCompany, usePermission } from '@/features/session/use-session';
 import { useFormat } from '@/lib/use-format';
@@ -43,9 +43,7 @@ export function ReportFrame({
 
   return (
     <>
-      <TextLink to="/reports" className="print:hidden">
-        {t('reports.back')}
-      </TextLink>
+      <BackLink to="/reports">{t('reports.back')}</BackLink>
       <p className="hidden font-semibold print:block">{name}</p>
       <PageHeader title={title} description={description} />
       <p className="hidden print:block">

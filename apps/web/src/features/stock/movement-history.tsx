@@ -85,11 +85,13 @@ function MovementList({ movements, showsProduct, onReversed }: MovementListProps
     {
       key: 'change',
       header: t('movements.change'),
+      isNumeric: true,
       render: ({ quantityChange, product }) => format.change(quantityChange, product.unit),
     },
     {
       key: 'balanceAfter',
       header: t('movements.balanceAfter'),
+      isNumeric: true,
       render: ({ balanceAfter, product }) => format.quantity(balanceAfter, product.unit),
     },
     {

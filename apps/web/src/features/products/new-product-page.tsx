@@ -1,9 +1,9 @@
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { PageHeader } from '@/components/page-header';
+import { BackLink } from '@/components/ui/back-link';
 import { Card } from '@/components/ui/card';
 import { NoAccess } from '@/components/ui/no-access';
-import { TextLink } from '@/components/ui/text-link';
 import { usePermission } from '@/features/session/use-session';
 import { ProductForm } from './product-form';
 import type { ProductsPageState } from './products-page';
@@ -20,7 +20,7 @@ function AddProduct() {
 
   return (
     <>
-      <TextLink to="/products">{t('products.back')}</TextLink>
+      <BackLink to="/products">{t('products.back')}</BackLink>
       <PageHeader title={t('products.newTitle')} description={t('products.newDescription')} />
       <Card>
         <ProductForm

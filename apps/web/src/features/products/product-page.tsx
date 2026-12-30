@@ -2,12 +2,12 @@ import type { Product } from '@e-stock/contracts';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router';
 import { PageHeader } from '@/components/page-header';
+import { BackLink } from '@/components/ui/back-link';
 import { buttonClassName } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { LoadError } from '@/components/ui/load-error';
 import { Loading } from '@/components/ui/loading';
 import { SuccessNotice } from '@/components/ui/success-notice';
-import { TextLink } from '@/components/ui/text-link';
 import { usePermission } from '@/features/session/use-session';
 import { useFormat } from '@/lib/use-format';
 import { ProductForm } from './product-form';
@@ -21,7 +21,7 @@ export function ProductPage() {
 
   return (
     <>
-      <TextLink to="/products">{t('products.back')}</TextLink>
+      <BackLink to="/products">{t('products.back')}</BackLink>
       {product.isPending && <Loading />}
       {product.isLoadingError && (
         <LoadError error={product.error} onRetry={() => void product.refetch()} />

@@ -99,6 +99,7 @@ function ProductList({ products, canManage }: { products: Product[]; canManage: 
   const costColumn: Column<Product> = {
     key: 'purchasePrice',
     header: t('products.purchasePrice'),
+    isNumeric: true,
     render: ({ purchasePrice }) => purchasePrice && format.price(purchasePrice),
   };
 
@@ -128,6 +129,7 @@ function ProductList({ products, canManage }: { products: Product[]; canManage: 
         {
           key: 'sellingPrice',
           header: t('products.sellingPrice'),
+          isNumeric: true,
           render: ({ sellingPrice }) => format.price(sellingPrice),
         },
       ]}

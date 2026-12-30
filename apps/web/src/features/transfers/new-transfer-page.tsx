@@ -18,11 +18,11 @@ import { TextAreaField } from '@/components/form/text-area-field';
 import { TextField } from '@/components/form/text-field';
 import { useValidationText } from '@/components/form/use-validation-text';
 import { PageHeader } from '@/components/page-header';
+import { BackLink } from '@/components/ui/back-link';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { LoadError } from '@/components/ui/load-error';
 import { Loading } from '@/components/ui/loading';
-import { TextLink } from '@/components/ui/text-link';
 import { ProductPicker } from '@/features/products/product-picker';
 import { useStockItem } from '@/features/stock/stock-queries';
 import { showFieldErrors } from '@/lib/show-field-errors';
@@ -37,7 +37,7 @@ export function NewTransferPage() {
   const locations = useTransferLocations();
   return (
     <>
-      <TextLink to="/transfers">{t('transfers.back')}</TextLink>
+      <BackLink to="/transfers">{t('transfers.back')}</BackLink>
       <PageHeader title={t('transfers.newTitle')} description={t('transfers.newDescription')} />
       <Card>
         {locations.isPending && <Loading />}

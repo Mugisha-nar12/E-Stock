@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useParams } from 'react-router';
 import { PageHeader } from '@/components/page-header';
+import { BackLink } from '@/components/ui/back-link';
 import { Card } from '@/components/ui/card';
 import { DataList } from '@/components/ui/data-list';
 import { LoadError } from '@/components/ui/load-error';
@@ -40,7 +41,7 @@ function LoadedTrade({ kind }: { kind: TradeKind }) {
   const trade = useTrade(kind, tradeId);
   return (
     <>
-      <TextLink to={tradeKinds[kind].path}>{t(`trades.${kind}.back`)}</TextLink>
+      <BackLink to={tradeKinds[kind].path}>{t(`trades.${kind}.back`)}</BackLink>
       {trade.isPending && <Loading />}
       {trade.isLoadingError && (
         <LoadError error={trade.error} onRetry={() => void trade.refetch()} />
@@ -139,21 +140,20 @@ function ItemList({ kind, items }: { kind: TradeKind; items: TradeItem[] }) {
         {
           key: 'quantity',
           header: t('trades.quantity'),
+          isNumeric: true,
           render: ({ quantity, product }) => format.quantity(quantity, product.unit),
         },
         {
           key: 'unitPrice',
           header: t(`trades.${kind}.unitPrice`),
-          render: ({ unitPrice }) => (
-            <span className="tabular-nums">{format.price(unitPrice)}</span>
-          ),
+          isNumeric: true,
+          render: ({ unitPrice }) => format.price(unitPrice),
         },
         {
           key: 'lineTotal',
           header: t('trades.lineTotal'),
-          render: ({ lineTotal }) => (
-            <span className="tabular-nums">{format.price(lineTotal)}</span>
-          ),
+          isNumeric: true,
+          render: ({ lineTotal }) => format.price(lineTotal),
         },
       ]}
     />

@@ -22,11 +22,11 @@ import { TextAreaField } from '@/components/form/text-area-field';
 import { TextField } from '@/components/form/text-field';
 import { useValidationText } from '@/components/form/use-validation-text';
 import { PageHeader } from '@/components/page-header';
+import { BackLink } from '@/components/ui/back-link';
 import { Card } from '@/components/ui/card';
 import { LoadError } from '@/components/ui/load-error';
 import { Loading } from '@/components/ui/loading';
 import { NoAccess } from '@/components/ui/no-access';
-import { TextLink } from '@/components/ui/text-link';
 import { ContactField } from '@/features/contacts/contact-field';
 import { useLocations } from '@/features/locations/locations-queries';
 import { ProductPicker } from '@/features/products/product-picker';
@@ -56,7 +56,7 @@ function NewTradeCard({ kind }: { kind: TradeKind }) {
   const inUse = locations.data?.filter(({ status }) => status === 'ACTIVE');
   return (
     <>
-      <TextLink to={tradeKinds[kind].path}>{t(`trades.${kind}.back`)}</TextLink>
+      <BackLink to={tradeKinds[kind].path}>{t(`trades.${kind}.back`)}</BackLink>
       <PageHeader
         title={t(`trades.${kind}.add`)}
         description={t(`trades.${kind}.newDescription`)}
