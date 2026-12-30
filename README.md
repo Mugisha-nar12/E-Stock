@@ -3,9 +3,10 @@
 E-Stock helps a business manage products, stock, locations, purchases and sales from one place.
 It is built for several companies, each with its own locations and users.
 
-**Status:** Stage 6 of 9. People can create an account, set up companies, invite users, record their
-locations, categories and products, keep stock at each location, transfer it between locations, and
-record purchases and sales. Alerts and reports arrive in Stage 7.
+**Status:** Stage 7 of 9. People can create an account, set up companies, invite users, record their
+locations, categories and products, keep stock at each location, transfer it between locations,
+record purchases and sales, see what is low or out of stock, and print or download reports. Stage 8
+tests everything together and prepares a first real use.
 
 ## What you need
 

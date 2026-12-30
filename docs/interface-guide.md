@@ -19,6 +19,7 @@ Colours are named tokens in `apps/web/src/index.css`. Use the names, such as `bg
 | `control`           | Borders of buttons and form fields  |
 | `primary`           | Main actions and focus outlines     |
 | `success`, `danger` | Results and problems                |
+| `warning`           | Something that needs attention soon |
 
 ## Components
 
@@ -42,6 +43,7 @@ Colours are named tokens in `apps/web/src/index.css`. Use the names, such as `bg
 | `NoAccess`                                          | Replaces a page that the role does not allow                        |
 | `SearchField`                                       | A search that runs on Enter or its button                           |
 | `Form`, `TextField`, `PasswordField`, `SelectField` | Forms with labels, hints and errors                                 |
+| `DateField`                                         | A date that applies as soon as it is complete                       |
 | `TextAreaField`                                     | A form field for a few sentences                                    |
 
 ## Layout
@@ -50,7 +52,9 @@ Colours are named tokens in `apps/web/src/index.css`. Use the names, such as `bg
 - Below 768 pixels, navigation is in a menu. From 768 pixels, it is a sidebar of icons that can be
   opened. From 1024 pixels, the sidebar is always open.
 - Buttons and links in menus are at least 44 pixels tall.
-- Tables become cards on phones.
+- Tables become cards on phones, and stay tables on paper.
+- Hide what only works on a screen with `print:hidden`. Use `useIsPrinting` when paper needs other
+  content, such as every row of a long list.
 - Keep searches and filters in the page address, so that Back and shared links work.
 
 ## Text
