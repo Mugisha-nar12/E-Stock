@@ -1,9 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import {
   activityPageSchema,
-  locationSchema,
-  memberListSchema,
-  productSchema,
   stockItemSchema,
   stockMovementPageSchema,
   stockPageSchema,
@@ -18,30 +15,9 @@ import type { Test } from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { PrismaService } from '../src/database/prisma.service.js';
 import { createTestApp } from './create-test-app.js';
+import { addStaff, createLocation, createProduct, locationInput, productInput } from './shop.js';
 import { TestInbox } from './test-inbox.js';
 import { errorCode, Visitor } from './visitor.js';
-
-const locationInput = {
-  name: 'Main shop',
-  code: 'SHOP-1',
-  type: 'SHOP',
-  address: null,
-  managerMembershipId: null,
-  status: 'ACTIVE',
-};
-
-const productInput = {
-  name: 'Rice',
-  sku: 'RICE-1',
-  barcode: null,
-  categoryId: null,
-  description: null,
-  unit: 'kg',
-  purchasePrice: '900',
-  sellingPrice: '1200',
-  minimumStock: '0',
-  status: 'ACTIVE',
-};
 
 describe('stock', () => {
   const inbox = new TestInbox();
@@ -52,16 +28,6 @@ describe('stock', () => {
     owner: Visitor;
     location: Location;
     product: Product;
-  }
-
-  async function createLocation(owner: Visitor, code: string): Promise<Location> {
-    const response = await owner.post('/locations', { ...locationInput, code }).expect(201);
-    return locationSchema.parse(response.body);
-  }
-
-  async function createProduct(owner: Visitor, sku: string): Promise<Product> {
-    const response = await owner.post('/products', { ...productInput, sku, name: sku }).expect(201);
-    return productSchema.parse(response.body);
   }
 
   /** A company with one location and one product. */
@@ -75,16 +41,12 @@ describe('stock', () => {
     };
   }
 
-  async function addMember(
+  function addMember(
     { owner }: Shop,
     role: 'MANAGER' | 'EMPLOYEE',
     locationIds: string[],
   ): Promise<Visitor> {
-    const member = await owner.addMember(new Visitor(app, inbox), role);
-    const members = memberListSchema.parse((await owner.get('/members').expect(200)).body);
-    const id = members.find(({ email }) => email === member.email)?.id ?? '';
-    await owner.patch(`/members/${id}`, { locationIds }).expect(200);
-    return member;
+    return addStaff(owner, new Visitor(app, inbox), role, locationIds);
   }
 
   function entry({ location, product }: Omit<Shop, 'owner'>, type: string, quantity: string) {

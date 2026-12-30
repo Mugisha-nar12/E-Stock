@@ -1,4 +1,4 @@
-import { apiErrorResponseSchema, type ApiErrorCode } from '@e-stock/contracts';
+import { apiErrorResponseSchema, type ApiErrorCode, type ApiErrorDetail } from '@e-stock/contracts';
 import { z } from 'zod';
 
 export type ClientErrorCode = ApiErrorCode | 'NETWORK_ERROR' | 'UNEXPECTED_RESPONSE';
@@ -10,6 +10,8 @@ export class ApiError extends Error {
   constructor(
     message: string,
     readonly code: ClientErrorCode,
+    /** The fields that the server refused. */
+    readonly details: readonly ApiErrorDetail[] = [],
   ) {
     super(message);
   }
@@ -42,8 +44,8 @@ function toApiError(body: unknown): ApiError {
   if (!parsed.success) {
     return new ApiError('The server sent an unexpected answer.', 'UNEXPECTED_RESPONSE');
   }
-  const { code, message } = parsed.data.error;
-  return new ApiError(message, code);
+  const { code, message, details } = parsed.data.error;
+  return new ApiError(message, code, details);
 }
 
 async function request<Schema extends z.ZodType>(

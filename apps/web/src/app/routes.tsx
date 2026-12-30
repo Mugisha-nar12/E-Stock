@@ -59,6 +59,18 @@ const companyPages = [
     async () => (await import('@/features/stock/product-stock-page')).ProductStockPage,
   ),
   page('movements', async () => (await import('@/features/stock/movements-page')).MovementsPage),
+  page(
+    'transfers',
+    async () => (await import('@/features/transfers/transfers-page')).TransfersPage,
+  ),
+  page(
+    'transfers/new',
+    async () => (await import('@/features/transfers/new-transfer-page')).NewTransferPage,
+  ),
+  page(
+    'transfers/:transferId',
+    async () => (await import('@/features/transfers/transfer-page')).TransferPage,
+  ),
   page('activity', async () => (await import('@/features/activity/activity-page')).ActivityPage),
   page('products', async () => (await import('@/features/products/products-page')).ProductsPage),
   page(

@@ -23,17 +23,31 @@ function selectItem(location: Prisma.StockLocationWhereInput) {
       select: { quantity: true, location: { select: { id: true, name: true } } },
       orderBy: { location: { name: 'asc' } },
     },
+    transferItems: {
+      where: {
+        transfer: {
+          status: 'IN_TRANSIT',
+          OR: [{ fromLocation: location }, { toLocation: location }],
+        },
+      },
+      select: { sentQuantity: true },
+    },
   } satisfies Prisma.ProductSelect;
 }
 
 type ItemRecord = Prisma.ProductGetPayload<{ select: ReturnType<typeof selectItem> }>;
 
-function toItem({ stockBalances, ...product }: ItemRecord): StockItem {
+function add(quantities: (Prisma.Decimal | null)[]): string {
+  return quantities
+    .reduce<Prisma.Decimal>((sum, quantity) => sum.plus(quantity ?? 0), new Prisma.Decimal(0))
+    .toFixed();
+}
+
+function toItem({ stockBalances, transferItems, ...product }: ItemRecord): StockItem {
   return {
     product,
-    quantity: stockBalances
-      .reduce((sum, { quantity }) => sum.plus(quantity), new Prisma.Decimal(0))
-      .toFixed(),
+    quantity: add(stockBalances.map(({ quantity }) => quantity)),
+    inTransit: add(transferItems.map(({ sentQuantity }) => sentQuantity)),
     balances: stockBalances.map(({ quantity, location }) => ({
       locationId: location.id,
       locationName: location.name,
@@ -135,6 +149,7 @@ export class StockService {
           reference: transaction.reference,
           reason: transaction.reason,
           isReversed: transaction.reversedBy !== null,
+          transferId: transaction.transferId,
         },
       })),
       total,

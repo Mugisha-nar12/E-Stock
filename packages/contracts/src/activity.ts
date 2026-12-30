@@ -23,6 +23,12 @@ export const activityActionSchema = z.enum([
   'stock.recorded',
   'stock.corrected',
   'stock.reversed',
+  'transfer.requested',
+  'transfer.approved',
+  'transfer.rejected',
+  'transfer.sent',
+  'transfer.received',
+  'transfer.cancelled',
 ]);
 export type ActivityAction = z.infer<typeof activityActionSchema>;
 

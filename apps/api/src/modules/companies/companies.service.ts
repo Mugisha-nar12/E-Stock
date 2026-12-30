@@ -1,4 +1,4 @@
-import type { Company, CompanyProfile } from '@e-stock/contracts';
+import type { Company, CompanyProfile, CompanySettings } from '@e-stock/contracts';
 import { ForbiddenException, Injectable } from '@nestjs/common';
 import { PrismaService } from '../../database/prisma.service.js';
 import type { Company as CompanyRecord } from '../../generated/prisma/client.js';
@@ -19,6 +19,7 @@ function toCompany(record: CompanyRecord): Company {
     address: record.address,
     currency: record.currency,
     timeZone: record.timeZone,
+    transfersNeedApproval: record.transfersNeedApproval,
   };
 }
 
@@ -67,12 +68,12 @@ export class CompaniesService {
   async update(
     { companyId }: ActiveMembership,
     actorUserId: string,
-    profile: CompanyProfile,
+    changes: CompanyProfile | CompanySettings,
   ): Promise<Company> {
     return this.prisma.$transaction(async (transaction) => {
       const company = await transaction.company.update({
         where: { id: companyId },
-        data: profile,
+        data: changes,
       });
       await this.audit.record(transaction, {
         action: 'company.updated',
@@ -80,7 +81,7 @@ export class CompaniesService {
         companyId,
         entityType: 'company',
         entityId: companyId,
-        metadata: { ...profile },
+        metadata: { ...changes },
       });
       return toCompany(company);
     });

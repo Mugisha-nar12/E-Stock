@@ -12,5 +12,6 @@ export * from './permissions.js';
 export * from './product.js';
 export * from './setup.js';
 export * from './stock.js';
+export * from './transfer.js';
 export { recordStatusSchema, type RecordStatus } from './fields.js';
 export * from './validation-messages.js';

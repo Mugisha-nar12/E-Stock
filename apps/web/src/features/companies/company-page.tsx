@@ -8,10 +8,9 @@ import { Loading } from '@/components/ui/loading';
 import { SuccessNotice } from '@/components/ui/success-notice';
 import { useActiveCompany, usePermission } from '@/features/session/use-session';
 import { apiGet, apiSend } from '@/lib/api-client';
-import { sessionQueryKey } from '@/lib/query-keys';
+import { companyQueryKey, sessionQueryKey } from '@/lib/query-keys';
 import { CompanyForm } from './company-form';
-
-const companyQueryKey = ['company'] as const;
+import { TransferSettings } from './transfer-settings';
 
 export function CompanyPage() {
   const { t } = useTranslation();
@@ -37,6 +36,7 @@ export function CompanyPage() {
             <CompanyDetails company={company.data} />
           ))}
       </Card>
+      {company.data && <TransferSettings company={company.data} />}
     </>
   );
 }

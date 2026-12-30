@@ -7,12 +7,13 @@ import {
   MapPin,
   Package,
   Tags,
+  Truck,
   Users,
   type LucideIcon,
 } from 'lucide-react';
 
 interface NavigationItem {
-  labelKey: `navigation.${'stock' | 'movements' | 'products' | 'categories' | 'locations' | 'company' | 'users' | 'activity'}`;
+  labelKey: `navigation.${'stock' | 'movements' | 'transfers' | 'products' | 'categories' | 'locations' | 'company' | 'users' | 'activity'}`;
   path: string;
   icon: LucideIcon;
   permission: Permission;
@@ -26,6 +27,12 @@ export const navigationItems: readonly NavigationItem[] = [
     path: '/movements',
     icon: ArrowLeftRight,
     permission: 'stock.view',
+  },
+  {
+    labelKey: 'navigation.transfers',
+    path: '/transfers',
+    icon: Truck,
+    permission: 'transfers.record',
   },
   {
     labelKey: 'navigation.products',

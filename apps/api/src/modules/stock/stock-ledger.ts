@@ -6,6 +6,9 @@ import { Prisma } from '../../generated/prisma/client.js';
 import type { ActiveMembership } from '../auth/sessions.service.js';
 import { visibleLocations } from '../locations/location-access.js';
 
+/** Entries for the same product wait for each other, so allow more than Prisma's few seconds. */
+export const STOCK_TRANSACTION_OPTIONS = { maxWait: 10_000, timeout: 15_000 };
+
 /** The quantity to add or take away, or the quantity that must remain after a count. */
 export type StockChange = { by: Prisma.Decimal } | { to: Prisma.Decimal };
 
@@ -21,6 +24,8 @@ export interface StockPosting {
   reference: string | null;
   reason: string | null;
   reversalOfId?: string;
+  /** The transfer that this posting sends or receives. */
+  transferId?: string;
   /** At most one line for each product at a location. */
   lines: StockLine[];
 }
@@ -33,7 +38,7 @@ function compareKeys(a: BalanceKey, b: BalanceKey): number {
 }
 
 /**
- * The only code that changes stock. Later stages post transfers, purchases and sales through it,
+ * The only code that changes stock. Transfers post through it, and later purchases and sales too,
  * inside their own transaction, so that a document and its stock are saved together.
  */
 @Injectable()
@@ -42,7 +47,7 @@ export class StockLedger {
   async post(
     database: Database,
     membership: ActiveMembership,
-    { type, requestKey, reference, reason, reversalOfId, lines }: StockPosting,
+    { type, requestKey, reference, reason, reversalOfId, transferId, lines }: StockPosting,
   ): Promise<string> {
     const { companyId } = membership;
     const ordered = lines.toSorted(compareKeys);
@@ -75,7 +80,9 @@ export class StockLedger {
           'There is not enough stock at this location.',
         );
       }
-      if (quantityChange.isPositive() && !usable(line)) {
+      // Goods on the way were in stock before, so they may arrive even if the product is retired.
+      const isNewStock = quantityChange.isPositive() && type !== 'TRANSFER_IN';
+      if (isNewStock && !usable(line)) {
         throw new AppException(
           'STOCK_NOT_IN_USE',
           HttpStatus.CONFLICT,
@@ -95,6 +102,7 @@ export class StockLedger {
         reference,
         reason,
         reversalOfId: reversalOfId ?? null,
+        transferId: transferId ?? null,
         postedById: membership.id,
         postedAt,
       },

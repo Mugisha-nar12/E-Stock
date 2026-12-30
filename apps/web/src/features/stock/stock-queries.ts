@@ -11,7 +11,7 @@ import {
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiGet, apiSend } from '@/lib/api-client';
 import { stockQueryKey } from '@/lib/query-keys';
-import { toSearchParams } from './stock-filters';
+import { toSearchParams } from '@/lib/search-params';
 
 export function useStock(query: StockQuery) {
   return useQuery({

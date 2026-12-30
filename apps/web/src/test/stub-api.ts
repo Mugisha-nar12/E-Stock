@@ -1,10 +1,10 @@
-import type { ApiErrorCode, CurrentSession, Role } from '@e-stock/contracts';
+import type { ApiErrorCode, ApiErrorDetail, CurrentSession, Role } from '@e-stock/contracts';
 import { vi } from 'vitest';
 
 type Answer = () => Response | Promise<Response>;
 
-export function apiError(code: ApiErrorCode, status: number): Response {
-  return Response.json({ error: { code, message: code, requestId: 'test' } }, { status });
+export function apiError(code: ApiErrorCode, status: number, details?: ApiErrorDetail[]): Response {
+  return Response.json({ error: { code, message: code, details, requestId: 'test' } }, { status });
 }
 
 export function createSession(role: Role = 'OWNER'): CurrentSession {

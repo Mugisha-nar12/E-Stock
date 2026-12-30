@@ -3,11 +3,13 @@ import { HttpStatus, Injectable, NotFoundException } from '@nestjs/common';
 import { AppException } from '../../common/app.exception.js';
 import { isForeignKeyViolation, isUniqueViolation } from '../../database/errors.js';
 import { PrismaService, type Database } from '../../database/prisma.service.js';
-import type { Prisma } from '../../generated/prisma/client.js';
+import type { Prisma, TransferStatus } from '../../generated/prisma/client.js';
 import { AuditService } from '../audit/audit.service.js';
 import { describeChanges } from '../audit/changes.js';
 import type { ActiveMembership } from '../auth/sessions.service.js';
 import { visibleLocations } from './location-access.js';
+
+const OPEN_TRANSFER_STATUSES: TransferStatus[] = ['PENDING_APPROVAL', 'APPROVED', 'IN_TRANSIT'];
 
 const withManager = {
   manager: { include: { user: true } },
@@ -117,7 +119,7 @@ export class LocationsService {
           throw new NotFoundException('This location is not in your company.');
         }
         if (input.status === 'INACTIVE') {
-          await this.requireEmpty(transaction, companyId, locationId);
+          await this.requireUnused(transaction, companyId, locationId);
         }
         const location = await transaction.stockLocation.update({
           where,
@@ -149,8 +151,8 @@ export class LocationsService {
     }
   }
 
-  /** Stock entries lock the location too, so none can arrive between this check and the change. */
-  private async requireEmpty(
+  /** Stock entries and new transfers lock the location too, so none can arrive between this check and the change. */
+  private async requireUnused(
     transaction: Database,
     companyId: string,
     locationId: string,
@@ -167,6 +169,20 @@ export class LocationsService {
         'LOCATION_NOT_EMPTY',
         HttpStatus.CONFLICT,
         'This location still has stock.',
+      );
+    }
+    const openTransfers = await transaction.stockTransfer.count({
+      where: {
+        companyId,
+        status: { in: OPEN_TRANSFER_STATUSES },
+        OR: [{ fromLocationId: locationId }, { toLocationId: locationId }],
+      },
+    });
+    if (openTransfers > 0) {
+      throw new AppException(
+        'LOCATION_HAS_TRANSFERS',
+        HttpStatus.CONFLICT,
+        'This location still has open transfers.',
       );
     }
   }

@@ -17,7 +17,8 @@ interface AuditEntry {
     | 'location'
     | 'category'
     | 'product'
-    | 'stock_transaction';
+    | 'stock_transaction'
+    | 'stock_transfer';
   entityId: string;
   /** Never put passwords, tokens or other secrets here. */
   metadata?: Prisma.InputJsonObject;

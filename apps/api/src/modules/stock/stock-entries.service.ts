@@ -10,10 +10,12 @@ import { PrismaService, type Database } from '../../database/prisma.service.js';
 import { Prisma } from '../../generated/prisma/client.js';
 import { AuditService, type AuditAction } from '../audit/audit.service.js';
 import type { ActiveMembership } from '../auth/sessions.service.js';
-import { StockLedger, type StockChange, type StockPosting } from './stock-ledger.js';
-
-/** Entries for the same product wait for each other, so allow more than Prisma's few seconds. */
-const TRANSACTION_OPTIONS = { maxWait: 10_000, timeout: 15_000 };
+import {
+  STOCK_TRANSACTION_OPTIONS,
+  StockLedger,
+  type StockChange,
+  type StockPosting,
+} from './stock-ledger.js';
 
 const withMovements = { movements: true } satisfies Prisma.StockTransactionInclude;
 type SavedTransaction = Prisma.StockTransactionGetPayload<{ include: typeof withMovements }>;
@@ -87,7 +89,8 @@ export class StockEntriesService {
       where: { id: transactionId, companyId: membership.companyId },
       include: withMovements,
     });
-    if (!original || original.type === 'REVERSAL') {
+    // A transfer has two ends, so undoing one of them would lose or create stock.
+    if (!original || original.type === 'REVERSAL' || original.transferId) {
       throw new NotFoundException('There is no such stock entry to reverse.');
     }
     return this.save(membership, actorUserId, 'stock.reversed', {
@@ -123,7 +126,7 @@ export class StockEntriesService {
           transactionId,
         });
         return transactionId;
-      }, TRANSACTION_OPTIONS);
+      }, STOCK_TRANSACTION_OPTIONS);
       return { id, type: posting.type };
     } catch (error) {
       // The same request may have been saved by another call while this one was waiting.

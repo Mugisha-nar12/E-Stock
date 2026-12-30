@@ -9,25 +9,27 @@ export const stockTransactionTypeSchema = z.enum([
   'STOCK_OUT',
   'ADJUSTMENT',
   'REVERSAL',
+  'TRANSFER_OUT',
+  'TRANSFER_IN',
 ]);
 export type StockTransactionType = z.infer<typeof stockTransactionTypeSchema>;
 
 const ZERO = /^0+(\.0+)?$/;
 
 /** Fewer digits than the database column holds, so that adding up entries cannot overflow it. */
-const quantityField = decimalField({
+export const quantityField = decimalField({
   integerDigits: 12,
   decimals: 3,
   error: validationMessages.quantity,
 });
-const quantityAboveZeroField = quantityField.refine((value) => !ZERO.test(value), {
+export const quantityAboveZeroField = quantityField.refine((value) => !ZERO.test(value), {
   error: validationMessages.quantityZero,
 });
 
 const reasonField = requiredText(300);
 
 /** Chosen by the web app for each entry. Sending an entry again with the same key saves it once. */
-const requestKeyField = z.uuid();
+export const requestKeyField = z.uuid();
 
 const entryFields = {
   requestKey: requestKeyField,
@@ -73,16 +75,20 @@ export const stockTransactionSchema = z.object({
 });
 export type StockTransaction = z.infer<typeof stockTransactionSchema>;
 
+export const stockProductSchema = z.object({
+  id: z.uuid(),
+  name: z.string(),
+  sku: z.string(),
+  unit: z.string(),
+});
+
 /** A product with its quantity at the locations that the user may see. */
 export const stockItemSchema = z.object({
-  product: z.object({
-    id: z.uuid(),
-    name: z.string(),
-    sku: z.string(),
-    unit: z.string(),
-  }),
+  product: stockProductSchema,
   /** All shown locations together. */
   quantity: z.string(),
+  /** On the way from or to these locations. It is not part of `quantity`. */
+  inTransit: z.string(),
   /** Lists only locations where this product has had stock. */
   balances: z.array(
     z.object({ locationId: z.uuid(), locationName: z.string(), quantity: z.string() }),
@@ -102,7 +108,7 @@ export type StockQuery = z.output<typeof stockQuerySchema>;
 
 export const stockMovementSchema = z.object({
   id: z.uuid(),
-  product: z.object({ id: z.uuid(), name: z.string(), sku: z.string(), unit: z.string() }),
+  product: stockProductSchema,
   locationName: z.string(),
   /** Below zero for stock that left. */
   quantityChange: z.string(),
@@ -115,6 +121,8 @@ export const stockMovementSchema = z.object({
     reference: z.string().nullable(),
     reason: z.string().nullable(),
     isReversed: z.boolean(),
+    /** The transfer that made this entry. */
+    transferId: z.uuid().nullable(),
   }),
 });
 export type StockMovement = z.infer<typeof stockMovementSchema>;

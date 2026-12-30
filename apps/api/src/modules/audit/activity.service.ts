@@ -7,6 +7,7 @@ import {
 } from '@e-stock/contracts';
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../database/prisma.service.js';
+import { transferReference } from '../transfers/transfer-reference.js';
 
 /** Reads the audit log of one company. */
 @Injectable()
@@ -45,7 +46,7 @@ export class ActivityService {
   private async findNames(companyId: string, ids: string[]): Promise<Map<string, string>> {
     const where = { companyId, id: { in: ids } };
     const named = { where, select: { id: true, name: true } } as const;
-    const [companies, locations, categories, products, invitations, members, entries] =
+    const [companies, locations, categories, products, invitations, members, entries, transfers] =
       await Promise.all([
         this.prisma.company.findMany({
           where: { id: companyId },
@@ -63,6 +64,7 @@ export class ActivityService {
           where,
           select: { id: true, movements: { select: { product: { select: { name: true } } } } },
         }),
+        this.prisma.stockTransfer.findMany({ where, select: { id: true, number: true } }),
       ]);
     return new Map([
       ...[...companies, ...locations, ...categories, ...products].map(
@@ -74,6 +76,7 @@ export class ActivityService {
         ({ id, movements }) =>
           [id, movements.map(({ product }) => product.name).join(', ')] as const,
       ),
+      ...transfers.map(({ id, number }) => [id, transferReference(number)] as const),
     ]);
   }
 }
