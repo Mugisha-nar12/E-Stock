@@ -39,6 +39,12 @@ export const companyProfileSchema = z.object({
 export type CompanyProfileInput = z.input<typeof companyProfileSchema>;
 export type CompanyProfile = z.output<typeof companyProfileSchema>;
 
+export const companySettingsSchema = z.object({
+  /** Whether an Owner or Manager must approve the transfers that Employees request. */
+  transfersNeedApproval: z.boolean(),
+});
+export type CompanySettings = z.infer<typeof companySettingsSchema>;
+
 export const companySchema = z.object({
   id: z.uuid(),
   name: z.string(),
@@ -48,6 +54,7 @@ export const companySchema = z.object({
   address: z.string().nullable(),
   currency: z.string(),
   timeZone: z.string(),
+  transfersNeedApproval: z.boolean(),
 });
 
 export type Company = z.infer<typeof companySchema>;

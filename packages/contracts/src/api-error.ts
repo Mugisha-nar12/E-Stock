@@ -33,6 +33,8 @@ export const apiErrorCodeSchema = z.enum([
   'ALREADY_REVERSED',
   'REQUEST_KEY_REUSED',
   'LOCATION_NOT_EMPTY',
+  'LOCATION_HAS_TRANSFERS',
+  'TRANSFER_CHANGED',
 ]);
 
 export type ApiErrorCode = z.infer<typeof apiErrorCodeSchema>;

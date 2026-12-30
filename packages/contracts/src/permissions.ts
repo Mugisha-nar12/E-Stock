@@ -24,6 +24,10 @@ export type Permission =
   | 'stock.record'
   /** Enter opening stock, correct a quantity after a count, and reverse entries. */
   | 'stock.correct'
+  /** Request, send and receive transfers. */
+  | 'transfers.record'
+  /** Approve or reject what Employees request. */
+  | 'transfers.approve'
   | 'activity.view';
 
 const permissionsByRole: Record<Role, readonly Permission[]> = {
@@ -40,6 +44,8 @@ const permissionsByRole: Record<Role, readonly Permission[]> = {
     'stock.view',
     'stock.record',
     'stock.correct',
+    'transfers.record',
+    'transfers.approve',
     'activity.view',
   ],
   MANAGER: [
@@ -51,8 +57,17 @@ const permissionsByRole: Record<Role, readonly Permission[]> = {
     'stock.view',
     'stock.record',
     'stock.correct',
+    'transfers.record',
+    'transfers.approve',
   ],
-  EMPLOYEE: ['company.view', 'locations.view', 'products.view', 'stock.view', 'stock.record'],
+  EMPLOYEE: [
+    'company.view',
+    'locations.view',
+    'products.view',
+    'stock.view',
+    'stock.record',
+    'transfers.record',
+  ],
 };
 
 /** Other roles work only in the locations assigned to them. */

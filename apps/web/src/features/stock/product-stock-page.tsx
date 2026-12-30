@@ -11,10 +11,12 @@ import { SuccessNotice } from '@/components/ui/success-notice';
 import { TextLink } from '@/components/ui/text-link';
 import { useLocations } from '@/features/locations/locations-queries';
 import { usePermission } from '@/features/session/use-session';
+import { toSearchParams } from '@/lib/search-params';
 import { useFormat } from '@/lib/use-format';
+import { InTransit } from './in-transit';
 import { MovementHistory } from './movement-history';
 import { StockEntryDialog } from './stock-entry-dialog';
-import { readMovementQuery, toSearchParams } from './stock-filters';
+import { readMovementQuery } from './stock-filters';
 import { useStockItem } from './stock-queries';
 
 export function ProductStockPage() {
@@ -76,7 +78,7 @@ function ProductStock({ stock, locations }: ProductStockProps) {
   );
 }
 
-function Balances({ stock: { product, quantity, balances } }: { stock: StockItem }) {
+function Balances({ stock: { product, quantity, inTransit, balances } }: { stock: StockItem }) {
   const { t } = useTranslation();
   const format = useFormat();
   return (
@@ -86,6 +88,7 @@ function Balances({ stock: { product, quantity, balances } }: { stock: StockItem
         <p className="text-3xl font-semibold tracking-tight wrap-anywhere">
           {format.quantity(quantity, product.unit)}
         </p>
+        <InTransit quantity={inTransit} unit={product.unit} />
       </div>
       {balances.length > 0 && (
         <DataList

@@ -9,5 +9,6 @@ import { StockService } from './stock.service.js';
   imports: [AuditModule],
   controllers: [StockController],
   providers: [StockEntriesService, StockLedger, StockService],
+  exports: [StockLedger],
 })
 export class StockModule {}

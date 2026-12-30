@@ -7,8 +7,9 @@ import { PageHeader } from '@/components/page-header';
 import { Card } from '@/components/ui/card';
 import { SuccessNotice } from '@/components/ui/success-notice';
 import { LocationFilter } from '@/features/locations/location-filter';
+import { toSearchParams } from '@/lib/search-params';
 import { MovementHistory } from './movement-history';
-import { readMovementQuery, toSearchParams } from './stock-filters';
+import { readMovementQuery } from './stock-filters';
 
 export function MovementsPage() {
   const { t } = useTranslation();

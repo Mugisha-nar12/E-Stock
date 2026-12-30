@@ -12,8 +12,10 @@ import { Pagination } from '@/components/ui/pagination';
 import { TextLink } from '@/components/ui/text-link';
 import { CategoryFilter } from '@/features/categories/category-filter';
 import { LocationFilter } from '@/features/locations/location-filter';
+import { toSearchParams } from '@/lib/search-params';
 import { useFormat } from '@/lib/use-format';
-import { readStockQuery, toSearchParams } from './stock-filters';
+import { InTransit } from './in-transit';
+import { readStockQuery } from './stock-filters';
 import { useStock } from './stock-queries';
 
 export function StockPage() {
@@ -110,7 +112,12 @@ function StockList({ items }: { items: StockItem[] }) {
         {
           key: 'quantity',
           header: t('stock.quantity'),
-          render: ({ product, quantity }) => format.quantity(quantity, product.unit),
+          render: ({ product, quantity, inTransit }) => (
+            <>
+              {format.quantity(quantity, product.unit)}
+              <InTransit quantity={inTransit} unit={product.unit} />
+            </>
+          ),
         },
       ]}
       actions={{

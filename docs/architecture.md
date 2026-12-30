@@ -57,6 +57,8 @@ belongs to another company is reported as not found.
 | `stock.view`        | Yes   | Yes     | Yes      |
 | `stock.record`      | Yes   | Yes     | Yes      |
 | `stock.correct`     | Yes   | Yes     | No       |
+| `transfers.record`  | Yes   | Yes     | Yes      |
+| `transfers.approve` | Yes   | Yes     | No       |
 | `activity.view`     | Yes   | No      | No       |
 
 The table is defined in `packages/contracts/src/permissions.ts`. A company always keeps at least one
@@ -110,6 +112,36 @@ later stage that moves stock, such as a sale, calls it inside its own database t
 - Each entry carries a `requestKey` from the browser. The same request sent twice is saved once.
 - Products and locations that are not in use accept no new stock. A location must be empty before it
   is taken out of use.
+
+## Transfers
+
+A transfer moves products between two locations of one company. `TransferStepsService` in
+`src/modules/transfers` is the only code that changes one.
+
+```text
+PENDING_APPROVAL ── approve ──> APPROVED ── send ──> IN_TRANSIT ── receive ──> RECEIVED
+       ├── reject ──> REJECTED      │
+       └── cancel ──> CANCELLED <── cancel
+```
+
+- Sending posts `TRANSFER_OUT` at the source. Receiving posts `TRANSFER_IN` at the destination. In
+  between, the goods are in transit and count in neither location.
+- Each step locks the transfer first and then checks its status, so two people cannot do the same
+  step. A unique constraint also allows only one entry of each type for a transfer.
+- For each product, received is at most sent, and sent is at most requested. Check constraints
+  enforce this.
+- When less arrives than was sent, a note is required. The missing quantity stays on the transfer and
+  is never added to stock.
+- The sender must work at the source, the receiver at the destination, and the person who asks at
+  one of them. `mayPerform` in `transfer-actions.ts` holds these rules, and the API tells the web app
+  which steps to show.
+- `companies.transfers_need_approval` decides whether requests from Employees need an Owner or
+  Manager first.
+- A request checks the stock of the source but does not reserve it. Sending checks it again.
+- A transfer entry cannot be reversed from the stock history. Send the goods back with a new
+  transfer.
+- A location with an open transfer cannot be taken out of use. A product that is taken out of use on
+  the way can still arrive.
 
 ## Audit record
 

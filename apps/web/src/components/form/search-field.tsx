@@ -28,6 +28,8 @@ export function SearchField({ label, value, onSearch }: SearchFieldProps) {
       className="flex items-end gap-2"
       onSubmit={(event) => {
         event.preventDefault();
+        // A search in a dialog must not submit the form that opened the dialog.
+        event.stopPropagation();
         onSearch(text.trim());
       }}
     >

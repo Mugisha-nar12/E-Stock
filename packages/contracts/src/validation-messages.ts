@@ -15,4 +15,12 @@ export const validationMessages = {
   price: 'validation.price',
   quantity: 'validation.quantity',
   quantityZero: 'validation.quantityZero',
+  quantityAboveRequested: 'validation.quantityAboveRequested',
+  quantityAboveSent: 'validation.quantityAboveSent',
+  nothingToSend: 'validation.nothingToSend',
+  notEnoughStock: 'validation.notEnoughStock',
+  sameLocation: 'validation.sameLocation',
+  noProducts: 'validation.noProducts',
+  tooManyProducts: 'validation.tooManyProducts',
+  duplicateProduct: 'validation.duplicateProduct',
 } as const;

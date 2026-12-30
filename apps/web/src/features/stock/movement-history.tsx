@@ -115,6 +115,7 @@ function MovementList({ movements, showsProduct, onReversed }: MovementListProps
           header: t('common.actions'),
           render: (movement: StockMovement) =>
             movement.transaction.type !== 'REVERSAL' &&
+            movement.transaction.transferId === null &&
             !movement.transaction.isReversed && (
               <ReverseDialog movement={movement} onReversed={onReversed} />
             ),
@@ -126,7 +127,14 @@ function MovementList({ movements, showsProduct, onReversed }: MovementListProps
 
 function EntryNotes({ transaction }: Pick<StockMovement, 'transaction'>) {
   const { t } = useTranslation();
-  const { reason, reference } = transaction;
+  const { reason, reference, transferId } = transaction;
+  if (transferId) {
+    return (
+      <TextLink to={`/transfers/${transferId}`} className="text-sm">
+        {reference}
+      </TextLink>
+    );
+  }
   const notes = [reason, reference && t('movements.reference', { reference })].filter(Boolean);
   return (
     notes.length > 0 && (

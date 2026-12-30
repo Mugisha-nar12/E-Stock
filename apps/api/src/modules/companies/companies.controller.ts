@@ -1,8 +1,10 @@
 import {
   companyProfileSchema,
+  companySettingsSchema,
   switchCompanySchema,
   type Company,
   type CompanyProfile,
+  type CompanySettings,
   type SwitchCompany,
 } from '@e-stock/contracts';
 import { Body, Controller, Get, HttpCode, HttpStatus, Post, Put } from '@nestjs/common';
@@ -53,5 +55,15 @@ export class CompaniesController {
     @Body({ schema: companyProfileSchema }) profile: CompanyProfile,
   ): Promise<Company> {
     return this.companies.update(membership, session.user.id, profile);
+  }
+
+  @Put('company/settings')
+  @RequirePermission('company.update')
+  updateSettings(
+    @CurrentMembership() membership: ActiveMembership,
+    @CurrentSession() session: ActiveSession,
+    @Body({ schema: companySettingsSchema }) settings: CompanySettings,
+  ): Promise<Company> {
+    return this.companies.update(membership, session.user.id, settings);
   }
 }
