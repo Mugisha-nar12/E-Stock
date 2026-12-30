@@ -1,4 +1,4 @@
-import { type StockItem, type TransferLocation } from '@e-stock/contracts';
+import type { StockItem } from '@e-stock/contracts';
 import { Plus } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -11,10 +11,14 @@ import { useStock } from '@/features/stock/stock-queries';
 import { useFormat } from '@/lib/use-format';
 
 interface ProductPickerProps {
-  /** Where the goods leave. */
-  source: TransferLocation;
+  /** Where the goods leave or arrive. */
+  locationId: string;
+  /** Only people who work at the location may see what it has. */
+  showsQuantity: boolean;
+  /** Refuses products that the location does not have. */
+  needsStock: boolean;
   addedIds: string[];
-  onAdd: (product: StockItem['product']) => void;
+  onAdd: (item: StockItem) => void;
 }
 
 /** Stays open, so that several products can be added one after the other. */
@@ -23,14 +27,14 @@ export function ProductPicker(props: ProductPickerProps) {
   const [isOpen, setIsOpen] = useState(false);
   return (
     <Dialog
-      title={t('transfers.addProducts')}
-      description={t('transfers.addProductsDescription')}
+      title={t('productPicker.addProducts')}
+      description={t('productPicker.addProductsDescription')}
       isOpen={isOpen}
       onOpenChange={setIsOpen}
       trigger={
         <Button variant="secondary">
           <Plus aria-hidden="true" className="size-4" />
-          {t('transfers.addProducts')}
+          {t('productPicker.addProducts')}
         </Button>
       }
     >
@@ -42,17 +46,23 @@ export function ProductPicker(props: ProductPickerProps) {
             setIsOpen(false);
           }}
         >
-          {t('transfers.done')}
+          {t('productPicker.done')}
         </Button>
       </div>
     </Dialog>
   );
 }
 
-function ProductSearch({ source, addedIds, onAdd }: ProductPickerProps) {
+function ProductSearch({
+  locationId,
+  showsQuantity,
+  needsStock,
+  addedIds,
+  onAdd,
+}: ProductPickerProps) {
   const { t } = useTranslation();
   const [search, setSearch] = useState('');
-  const stock = useStock({ search, locationId: source.id, page: 1 });
+  const stock = useStock({ search, locationId, page: 1 });
 
   return (
     <>
@@ -70,7 +80,8 @@ function ProductSearch({ source, addedIds, onAdd }: ProductPickerProps) {
             <ProductOption
               key={item.product.id}
               item={item}
-              showsQuantity={source.isYours}
+              showsQuantity={showsQuantity}
+              needsStock={needsStock}
               isAdded={addedIds.includes(item.product.id)}
               onAdd={onAdd}
             />
@@ -79,7 +90,7 @@ function ProductSearch({ source, addedIds, onAdd }: ProductPickerProps) {
       )}
       {stock.data && stock.data.total > stock.data.items.length && (
         <p className="text-sm text-ink-muted">
-          {t('transfers.firstResults', {
+          {t('productPicker.firstResults', {
             shown: stock.data.items.length,
             total: stock.data.total,
           })}
@@ -89,24 +100,19 @@ function ProductSearch({ source, addedIds, onAdd }: ProductPickerProps) {
   );
 }
 
-interface ProductOptionProps {
+type ProductOptionProps = Pick<ProductPickerProps, 'showsQuantity' | 'needsStock' | 'onAdd'> & {
   item: StockItem;
-  /** Only people who work at the source may see what it has. */
-  showsQuantity: boolean;
   isAdded: boolean;
-  onAdd: (product: StockItem['product']) => void;
-}
+};
 
-function ProductOption({
-  item: { product, quantity },
-  showsQuantity,
-  isAdded,
-  onAdd,
-}: ProductOptionProps) {
+function ProductOption({ item, showsQuantity, needsStock, isAdded, onAdd }: ProductOptionProps) {
   const { t } = useTranslation();
   const format = useFormat();
-  const { name, sku, unit } = product;
-  const isUnavailable = showsQuantity && Number(quantity) === 0;
+  const {
+    product: { name, sku, unit },
+    quantity,
+  } = item;
+  const isUnavailable = showsQuantity && needsStock && Number(quantity) === 0;
   return (
     <li className="flex items-center justify-between gap-3 py-3">
       <div className="min-w-0 wrap-anywhere">
@@ -118,12 +124,12 @@ function ProductOption({
       <Button
         variant="secondary"
         disabled={isAdded || isUnavailable}
-        aria-label={isAdded ? undefined : t('transfers.addNamed', { name })}
+        aria-label={isAdded ? undefined : t('productPicker.addNamed', { name })}
         onClick={() => {
-          onAdd(product);
+          onAdd(item);
         }}
       >
-        {t(isAdded ? 'transfers.added' : 'transfers.addShort')}
+        {t(isAdded ? 'productPicker.added' : 'productPicker.addShort')}
       </Button>
     </li>
   );

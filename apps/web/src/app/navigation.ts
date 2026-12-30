@@ -3,9 +3,13 @@ import {
   ArrowLeftRight,
   Boxes,
   Building2,
+  Contact,
+  Factory,
   History,
   MapPin,
   Package,
+  Receipt,
+  ShoppingCart,
   Tags,
   Truck,
   Users,
@@ -13,7 +17,7 @@ import {
 } from 'lucide-react';
 
 interface NavigationItem {
-  labelKey: `navigation.${'stock' | 'movements' | 'transfers' | 'products' | 'categories' | 'locations' | 'company' | 'users' | 'activity'}`;
+  labelKey: `navigation.${'stock' | 'movements' | 'transfers' | 'purchases' | 'sales' | 'products' | 'categories' | 'suppliers' | 'customers' | 'locations' | 'company' | 'users' | 'activity'}`;
   path: string;
   icon: LucideIcon;
   permission: Permission;
@@ -35,6 +39,13 @@ export const navigationItems: readonly NavigationItem[] = [
     permission: 'transfers.record',
   },
   {
+    labelKey: 'navigation.purchases',
+    path: '/purchases',
+    icon: ShoppingCart,
+    permission: 'purchases.manage',
+  },
+  { labelKey: 'navigation.sales', path: '/sales', icon: Receipt, permission: 'sales.record' },
+  {
     labelKey: 'navigation.products',
     path: '/products',
     icon: Package,
@@ -45,6 +56,18 @@ export const navigationItems: readonly NavigationItem[] = [
     path: '/categories',
     icon: Tags,
     permission: 'products.manage',
+  },
+  {
+    labelKey: 'navigation.suppliers',
+    path: '/suppliers',
+    icon: Factory,
+    permission: 'purchases.manage',
+  },
+  {
+    labelKey: 'navigation.customers',
+    path: '/customers',
+    icon: Contact,
+    permission: 'sales.record',
   },
   {
     labelKey: 'navigation.locations',

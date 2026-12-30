@@ -21,6 +21,8 @@ const shop: Location = {
 const stock: StockItem = {
   product,
   quantity: '12.5',
+  purchasePrice: '900',
+  sellingPrice: '1200',
   inTransit: '0',
   balances: [{ locationId: shop.id, locationName: shop.name, quantity: '12.5' }],
 };
@@ -39,7 +41,7 @@ const received: StockMovement = {
     reference: 'DN-7',
     reason: 'Supplier',
     isReversed: false,
-    transferId: null,
+    document: null,
   },
 };
 

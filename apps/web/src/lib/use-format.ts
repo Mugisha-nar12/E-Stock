@@ -26,6 +26,8 @@ export function useFormat() {
     timeStyle: 'short',
     timeZone,
   });
+  // A date from the API has no time zone, so no time zone may move it to another day.
+  const day = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium', timeZone: 'UTC' });
   return {
     price: (value: string) => price.format(value as Intl.StringNumericLiteral),
     quantity: (value: string, unit: string) =>
@@ -35,5 +37,7 @@ export function useFormat() {
       `${change.format(value as Intl.StringNumericLiteral)} ${unit}`,
     /** Shows a time from the API in the time zone of the company. */
     dateTime: (value: string) => dateTime.format(new Date(value)),
+    /** Shows a date without a time, such as 2026-12-30. */
+    day: (value: string) => day.format(new Date(value)),
   };
 }

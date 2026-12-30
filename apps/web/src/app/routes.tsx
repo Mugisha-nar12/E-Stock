@@ -71,6 +71,20 @@ const companyPages = [
     'transfers/:transferId',
     async () => (await import('@/features/transfers/transfer-page')).TransferPage,
   ),
+  page('purchases', async () => (await import('@/features/trades/trades-page')).PurchasesPage),
+  page(
+    'purchases/new',
+    async () => (await import('@/features/trades/new-trade-page')).NewPurchasePage,
+  ),
+  page(
+    'purchases/:tradeId',
+    async () => (await import('@/features/trades/trade-page')).PurchasePage,
+  ),
+  page('sales', async () => (await import('@/features/trades/trades-page')).SalesPage),
+  page('sales/new', async () => (await import('@/features/trades/new-trade-page')).NewSalePage),
+  page('sales/:tradeId', async () => (await import('@/features/trades/trade-page')).SalePage),
+  page('suppliers', async () => (await import('@/features/contacts/contacts-page')).SuppliersPage),
+  page('customers', async () => (await import('@/features/contacts/contacts-page')).CustomersPage),
   page('activity', async () => (await import('@/features/activity/activity-page')).ActivityPage),
   page('products', async () => (await import('@/features/products/products-page')).ProductsPage),
   page(

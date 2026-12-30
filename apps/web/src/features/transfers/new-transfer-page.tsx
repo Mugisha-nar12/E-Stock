@@ -23,10 +23,10 @@ import { Card } from '@/components/ui/card';
 import { LoadError } from '@/components/ui/load-error';
 import { Loading } from '@/components/ui/loading';
 import { TextLink } from '@/components/ui/text-link';
+import { ProductPicker } from '@/features/products/product-picker';
 import { useStockItem } from '@/features/stock/stock-queries';
 import { showFieldErrors } from '@/lib/show-field-errors';
 import { useFormat } from '@/lib/use-format';
-import { ProductPicker } from './product-picker';
 import type { TransferPageState } from './transfer-page';
 import { useCreateTransfer, useTransferLocations } from './transfers-queries';
 
@@ -151,9 +151,11 @@ function TransferForm({ locations }: { locations: TransferLocation[] }) {
         })}
         {source ? (
           <ProductPicker
-            source={source}
+            locationId={source.id}
+            showsQuantity={source.isYours}
+            needsStock
             addedIds={items.fields.map(({ productId }) => productId)}
-            onAdd={(product) => {
+            onAdd={({ product }) => {
               setProducts((known) => new Map(known).set(product.id, product));
               items.append({ productId: product.id, quantity: '' }, { shouldFocus: false });
             }}
@@ -211,7 +213,7 @@ function ItemField({ product, source, onRemove, ...input }: ItemFieldProps) {
   const available = stock.data?.balances.find(({ locationId }) => locationId === source?.id);
   const hint =
     stock.data && source?.isYours
-      ? t('transfers.availableHint', {
+      ? t('productPicker.availableHint', {
           unit,
           quantity: format.quantity(available?.quantity ?? '0', unit),
         })
@@ -225,7 +227,7 @@ function ItemField({ product, source, onRemove, ...input }: ItemFieldProps) {
         variant="ghost"
         size="icon"
         className="mt-6.5"
-        aria-label={t('transfers.removeNamed', { name })}
+        aria-label={t('productPicker.removeNamed', { name })}
         onClick={onRemove}
       >
         <X aria-hidden="true" className="size-5" />
