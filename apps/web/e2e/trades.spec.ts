@@ -1,15 +1,12 @@
 import type { Page } from '@playwright/test';
 import {
+  addEmployee,
   addLocation,
   addProduct,
   expect,
   expectUsablePage,
-  fillNewAccount,
-  invite,
-  linkFromEmail,
   signUpOwner,
   test,
-  uniqueEmail,
 } from './fixtures';
 
 const SHOP = 'Main shop with quite a long name';
@@ -133,19 +130,7 @@ test('an employee sells at the usual price and sees no costs', async ({ page, br
   await createBusiness(page);
   await buyRice(page, '5');
 
-  const email = uniqueEmail('eric');
-  await invite(page, email, 'Employee');
-  const context = await browser.newContext();
-  const employee = await context.newPage();
-  await employee.goto(await linkFromEmail(employee, email, 'Join Kigali Traders'));
-  await fillNewAccount(employee, 'Eric Mugabo', 'Create account and join');
-  await expect(employee.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
-  await page.reload();
-  await page.getByRole('button', { name: 'Edit Eric Mugabo' }).click();
-  await page.getByLabel(SHOP).check();
-  await page.getByRole('button', { name: 'Save changes' }).click();
-  await expect(page.getByText('Eric Mugabo is updated.')).toBeVisible();
-
+  const employee = await addEmployee(page, browser, SHOP);
   await employee.goto('/sales/new');
   await addRice(employee, '2');
   await expect(employee.getByLabel('Selling price')).toHaveValue('1200.5');
@@ -160,5 +145,5 @@ test('an employee sells at the usual price and sees no costs', async ({ page, br
   await expect(employee.getByRole('link', { name: 'SA-1' })).toBeVisible();
   await employee.goto('/purchases');
   await expect(employee.getByText('You cannot open this page')).toBeVisible();
-  await context.close();
+  await employee.context().close();
 });
