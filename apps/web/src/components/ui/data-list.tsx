@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { useIsPrinting } from '@/lib/use-is-printing';
 import { useMediaQuery } from '@/lib/use-media-query';
 
 export interface Column<Row> {
@@ -17,10 +18,11 @@ interface DataListProps<Row> {
   actions?: { header: string; render: (row: Row) => ReactNode };
 }
 
-/** A table from 768 pixels, and one card for each row on narrower screens. */
+/** A table on paper and from 768 pixels, and one card for each row on narrower screens. */
 export function DataList<Row>(props: DataListProps<Row>) {
   const isWide = useMediaQuery('(min-width: 48rem)');
-  return isWide ? <Table {...props} /> : <Cards {...props} />;
+  const isPrinting = useIsPrinting();
+  return isWide || isPrinting ? <Table {...props} /> : <Cards {...props} />;
 }
 
 function Table<Row>({ label, columns, rows, rowKey, actions }: DataListProps<Row>) {
@@ -43,7 +45,7 @@ function Table<Row>({ label, columns, rows, rowKey, actions }: DataListProps<Row
       </thead>
       <tbody className="divide-y divide-line">
         {rows.map((row) => (
-          <tr key={rowKey(row)}>
+          <tr key={rowKey(row)} className="break-inside-avoid">
             <th scope="row" className="py-3 pr-4 font-medium wrap-anywhere">
               {nameColumn.render(row)}
             </th>

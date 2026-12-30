@@ -7,4 +7,5 @@ export const stockQueryKey = ['stock'] as const;
 export const transfersQueryKey = ['transfers'] as const;
 export const contactsQueryKey = ['contacts'] as const;
 export const tradesQueryKey = ['trades'] as const;
+export const reportsQueryKey = ['reports'] as const;
 export const activityQueryKey = ['activity'] as const;

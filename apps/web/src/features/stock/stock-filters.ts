@@ -1,5 +1,5 @@
 import {
-  stockMovementQuerySchema,
+  stockMovementFieldsSchema,
   stockQuerySchema,
   type StockMovementQuery,
   type StockQuery,
@@ -12,6 +12,6 @@ export function readStockQuery(params: URLSearchParams): StockQuery {
 }
 
 export function readMovementQuery(params: URLSearchParams): StockMovementQuery {
-  const parsed = stockMovementQuerySchema.safeParse(Object.fromEntries(params));
-  return parsed.success ? parsed.data : stockMovementQuerySchema.parse({});
+  const parsed = stockMovementFieldsSchema.safeParse(Object.fromEntries(params));
+  return parsed.success ? parsed.data : stockMovementFieldsSchema.parse({});
 }

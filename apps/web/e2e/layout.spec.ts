@@ -34,6 +34,7 @@ test('company pages fit the screen and are accessible', async ({ page }) => {
   await expectUsablePage(page);
 
   for (const [path, heading] of [
+    ['/company', 'Company profile'],
     ['/companies', 'Your companies'],
     ['/companies/new', 'Create a company'],
     ['/account', 'Your account'],

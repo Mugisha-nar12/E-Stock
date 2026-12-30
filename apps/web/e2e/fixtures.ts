@@ -70,7 +70,7 @@ export async function signUpOwner(page: Page, companyName: string): Promise<stri
   await expect(page.getByText('You are not in a company yet')).toBeVisible();
   await createCompany(page, companyName);
   await page.getByRole('link', { name: 'Skip this for now' }).click();
-  await expect(page.getByText(`The details of ${companyName}.`)).toBeVisible();
+  await expect(page.getByText(`How ${companyName} is doing now.`)).toBeVisible();
   return email;
 }
 

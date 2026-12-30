@@ -13,9 +13,9 @@ export function PageHeader({ title, description, action }: PageHeaderProps) {
       <title>{`${title} · E-Stock`}</title>
       <div className="min-w-0">
         <h1 className="text-2xl font-semibold tracking-tight wrap-anywhere">{title}</h1>
-        <p className="mt-1 wrap-anywhere text-ink-muted">{description}</p>
+        <p className="mt-1 wrap-anywhere text-ink-muted print:hidden">{description}</p>
       </div>
-      {action && <div className="shrink-0 *:w-full">{action}</div>}
+      {action && <div className="shrink-0 *:w-full print:hidden">{action}</div>}
     </header>
   );
 }

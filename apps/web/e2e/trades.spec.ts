@@ -139,7 +139,7 @@ test('an employee sells at the usual price and sees no costs', async ({ page, br
   const employee = await context.newPage();
   await employee.goto(await linkFromEmail(employee, email, 'Join Kigali Traders'));
   await fillNewAccount(employee, 'Eric Mugabo', 'Create account and join');
-  await expect(employee.getByRole('heading', { name: 'Company profile' })).toBeVisible();
+  await expect(employee.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
   await page.reload();
   await page.getByRole('button', { name: 'Edit Eric Mugabo' }).click();
   await page.getByLabel(SHOP).check();

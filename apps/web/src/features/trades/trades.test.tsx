@@ -25,6 +25,8 @@ const rice: StockItem = {
   purchasePrice: null,
   sellingPrice: '1200.5',
   quantity: '10',
+  minimumStock: '0',
+  alert: null,
   inTransit: '0',
   balances: [{ locationId: shop.id, locationName: shop.name, quantity: '10' }],
 };

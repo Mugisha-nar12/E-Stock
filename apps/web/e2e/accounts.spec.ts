@@ -14,6 +14,7 @@ const NEW_PASSWORD = 'a different long password';
 test('a new owner signs up, sets up a company and comes back later', async ({ page }) => {
   const email = await signUpOwner(page, 'Kigali Traders');
 
+  await page.goto('/company');
   await page.getByLabel('Phone').fill('+250 788 000 000');
   await page.getByRole('button', { name: 'Save changes' }).click();
   await expect(page.getByText('Your changes are saved.')).toBeVisible();
@@ -21,6 +22,7 @@ test('a new owner signs up, sets up a company and comes back later', async ({ pa
   await signOut(page);
   await signIn(page, email);
 
+  // Signing in returns to the page that was open.
   await expect(page.getByLabel('Phone')).toHaveValue('+250 788 000 000');
 });
 
@@ -42,7 +44,7 @@ test('a forgotten password can be replaced', async ({ page }) => {
   await signIn(page, email, PASSWORD);
   await expect(page.getByRole('alert')).toContainText('not correct');
   await signIn(page, email, NEW_PASSWORD);
-  await expect(page.getByRole('heading', { name: 'Company profile' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
 });
 
 test('a used link explains itself', async ({ page }) => {

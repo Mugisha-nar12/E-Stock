@@ -104,7 +104,8 @@ test('an employee asks, and the owner approves when the company wants it', async
   const employee = await context.newPage();
   await employee.goto(await linkFromEmail(employee, email, 'Join Kigali Traders'));
   await fillNewAccount(employee, 'Eric Mugabo', 'Create account and join');
-  await expect(employee.getByRole('heading', { name: 'Company profile' })).toBeVisible();
+  await expect(employee.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
+  await employee.goto('/company');
   await expect(employee.getByText('An Owner or Manager must approve')).toBeVisible();
   await page.reload();
   await page.getByRole('button', { name: 'Edit Eric Mugabo' }).click();

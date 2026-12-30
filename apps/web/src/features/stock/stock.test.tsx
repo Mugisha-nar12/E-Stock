@@ -23,6 +23,8 @@ const stock: StockItem = {
   quantity: '12.5',
   purchasePrice: '900',
   sellingPrice: '1200',
+  minimumStock: '0',
+  alert: null,
   inTransit: '0',
   balances: [{ locationId: shop.id, locationName: shop.name, quantity: '12.5' }],
 };
