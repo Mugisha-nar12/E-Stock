@@ -36,7 +36,9 @@ test('an owner sees what needs attention, and reports that agree with the record
 
   await page.goto('/dashboard');
   await expect(page.getByText('RWF 6,750')).toBeVisible();
-  await expect(page.getByText('7.5 kg left, minimum 8 kg')).toBeVisible();
+  const attention = page.getByRole('list', { name: 'Needs attention' });
+  await expect(attention.getByText('7.5 kg', { exact: true })).toBeVisible();
+  await expect(attention.getByText('Minimum: 8 kg')).toBeVisible();
   await expect(page.getByRole('link', { name: 'SA-1' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'PU-1' })).toBeVisible();
   await expect(page.getByText('-2.5 kg')).toBeVisible();

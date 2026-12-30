@@ -22,7 +22,7 @@ export function AppLayout() {
           </div>
         </header>
         <main id={MAIN_CONTENT_ID} tabIndex={-1} className="outline-none">
-          <div className="mx-auto max-w-5xl space-y-6 p-4 sm:p-6 lg:p-8 print:max-w-none print:p-0">
+          <div className="mx-auto max-w-6xl space-y-6 p-4 sm:p-6 lg:p-8 print:max-w-none print:p-0">
             <Outlet />
           </div>
         </main>

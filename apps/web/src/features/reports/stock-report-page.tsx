@@ -50,7 +50,7 @@ function StockReportContent() {
       locationId={locationId}
       otherFilters={[category?.name, alert && t(`stock.alerts.${alert}`), search]}
       filters={
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr]">
           <SearchField
             label={t('products.searchLabel')}
             value={search}
@@ -95,8 +95,9 @@ function StockReportContent() {
           {
             key: 'quantity',
             header: t('stock.quantity'),
+            isNumeric: true,
             render: ({ product, quantity, alert: rowAlert }) => (
-              <div className="flex flex-col items-end gap-1 md:items-start print:items-start">
+              <div className="flex flex-col items-end gap-1">
                 {format.quantity(quantity, product.unit)}
                 <StockAlertBadge alert={rowAlert} />
               </div>
@@ -105,16 +106,19 @@ function StockReportContent() {
           {
             key: 'minimum',
             header: t('products.minimumStock'),
+            isNumeric: true,
             render: ({ product, minimumStock }) => format.quantity(minimumStock, product.unit),
           },
           {
             key: 'price',
             header: t('products.purchasePrice'),
+            isNumeric: true,
             render: ({ purchasePrice }) => format.price(purchasePrice),
           },
           {
             key: 'value',
             header: t('reports.stock.value'),
+            isNumeric: true,
             render: ({ value }) => format.price(value),
           },
         ]}

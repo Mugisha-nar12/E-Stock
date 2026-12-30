@@ -125,7 +125,12 @@ function TradeRows({ kind, query }: ResultProps) {
           header: t('stock.location'),
           render: ({ locationName }) => locationName,
         },
-        { key: 'total', header: t('trades.total'), render: ({ total }) => format.price(total) },
+        {
+          key: 'total',
+          header: t('trades.total'),
+          isNumeric: true,
+          render: ({ total }) => format.price(total),
+        },
       ]}
       csvColumns={[
         { header: t(`trades.${kind}.one`), value: ({ reference }) => reference },
@@ -163,9 +168,15 @@ function ProductTotals({ kind, query }: ResultProps) {
         {
           key: 'quantity',
           header: t('stock.quantity'),
+          isNumeric: true,
           render: ({ product, quantity }) => format.quantity(quantity, product.unit),
         },
-        { key: 'total', header: t('trades.total'), render: ({ total }) => format.price(total) },
+        {
+          key: 'total',
+          header: t('trades.total'),
+          isNumeric: true,
+          render: ({ total }) => format.price(total),
+        },
       ]}
       csvColumns={[
         { header: t('stock.product'), value: ({ product }) => product.name },

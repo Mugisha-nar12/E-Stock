@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams, useSearchParams } from 'react-router';
 import { PageHeader } from '@/components/page-header';
+import { BackLink } from '@/components/ui/back-link';
 import { Card } from '@/components/ui/card';
 import { DataList } from '@/components/ui/data-list';
 import { LoadError } from '@/components/ui/load-error';
@@ -29,7 +30,7 @@ export function ProductStockPage() {
 
   return (
     <>
-      <TextLink to="/stock">{t('stock.back')}</TextLink>
+      <BackLink to="/stock">{t('stock.back')}</BackLink>
       {failed?.error && <LoadError error={failed.error} onRetry={() => void failed.refetch()} />}
       {!failed && (stock.isPending || locations.isPending) && <Loading />}
       {stock.data && locations.data && (
@@ -112,6 +113,7 @@ function Balances({ stock }: { stock: StockItem }) {
             {
               key: 'quantity',
               header: t('stock.quantity'),
+              isNumeric: true,
               render: (balance) => format.quantity(balance.quantity, product.unit),
             },
           ]}

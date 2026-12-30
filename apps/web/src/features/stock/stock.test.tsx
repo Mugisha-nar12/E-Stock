@@ -115,6 +115,40 @@ describe('stock of a product', () => {
   });
 });
 
+describe('stock levels', () => {
+  it('shows the minimum of each product, and says when there is none', async () => {
+    const low = {
+      ...stock,
+      product: { ...product, id: '01900000-0000-7000-8000-000000000031', name: 'Sugar' },
+      minimumStock: '20',
+      alert: 'LOW',
+    };
+    stubApi({
+      ...answers,
+      'GET /categories': () => Response.json([]),
+      'GET /stock/products?': () => Response.json({ items: [stock, low], total: 2 }),
+    });
+    renderApp('/stock');
+
+    const sugar = within(await screen.findByRole('row', { name: /^Sugar/ }));
+    expect(sugar.getByText('Minimum: 20 kg')).toBeInTheDocument();
+    expect(sugar.getByText('Low stock')).toBeInTheDocument();
+    const rice = within(screen.getByRole('row', { name: /^Rice/ }));
+    expect(rice.getByText('No minimum')).toBeInTheDocument();
+  });
+});
+
+describe('navigation', () => {
+  it('groups the pages and shows only those that the role allows', async () => {
+    stubApi({ ...answers, 'GET /auth/session': () => Response.json(createSession('EMPLOYEE')) });
+    renderApp(`/stock/${productId}`);
+
+    const trade = within(await screen.findByRole('list', { name: 'Buying and selling' }));
+    expect(trade.getByRole('link', { name: 'Sales' })).toBeInTheDocument();
+    expect(trade.queryByRole('link', { name: 'Purchases' })).not.toBeInTheDocument();
+  });
+});
+
 describe('activity', () => {
   it('names each action and what it was about', async () => {
     stubApi({

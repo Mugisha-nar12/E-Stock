@@ -100,6 +100,7 @@ function MovementReportContent() {
           ...quantities.map((name) => ({
             key: name,
             header: t(`reports.movements.${name}`),
+            isNumeric: true,
             render: (row: MovementReportRow) => format.quantity(row[name], row.product.unit),
           })),
         ]}

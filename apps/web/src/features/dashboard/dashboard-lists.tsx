@@ -7,6 +7,7 @@ import { LoadError } from '@/components/ui/load-error';
 import { Loading } from '@/components/ui/loading';
 import { TextLink } from '@/components/ui/text-link';
 import { StockAlertBadge } from '@/features/stock/stock-alert-badge';
+import { StockLevel } from '@/features/stock/stock-level';
 import { useStock, useStockMovements } from '@/features/stock/stock-queries';
 import { tradeKinds, type TradeKind } from '@/features/trades/trade-kind';
 import { useTrades } from '@/features/trades/trades-queries';
@@ -41,22 +42,26 @@ function ShortList<Item>({
   children,
 }: ShortListProps<Item>) {
   return (
-    <Card className="space-y-4">
-      <h2 className="text-lg font-semibold">{title}</h2>
+    <Card className="space-y-5">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <h2 className="text-lg font-semibold">{title}</h2>
+        {list.data && list.data.total > 0 && (
+          <TextLink to={allPath} className="text-sm">
+            {allText}
+          </TextLink>
+        )}
+      </div>
       {list.isPending && <Loading />}
       {list.isLoadingError && <LoadError error={list.error} onRetry={() => void list.refetch()} />}
       {list.data?.total === 0 && <p className="text-ink-muted">{emptyText}</p>}
       {list.data && list.data.total > 0 && (
-        <>
-          <ul aria-label={title} className="divide-y divide-line">
-            {list.data.items.slice(0, SHOWN_ROWS).map((item) => (
-              <li key={itemKey(item)} className="flex items-start justify-between gap-4 py-3">
-                {children(item)}
-              </li>
-            ))}
-          </ul>
-          <TextLink to={allPath}>{allText}</TextLink>
-        </>
+        <ul aria-label={title} className="-my-3 divide-y divide-line">
+          {list.data.items.slice(0, SHOWN_ROWS).map((item) => (
+            <li key={itemKey(item)} className="flex items-start justify-between gap-4 py-3">
+              {children(item)}
+            </li>
+          ))}
+        </ul>
       )}
     </Card>
   );
@@ -84,16 +89,20 @@ export function StockAlerts({ locationId }: AtLocation) {
       allText={t('dashboard.see.alerts')}
       itemKey={({ product }) => product.id}
     >
-      {({ product, quantity, minimumStock, alert: reason }) => (
+      {(item) => (
         <>
-          <Lines
-            main={<TextLink to={`/stock/${product.id}`}>{product.name}</TextLink>}
-            extra={t('dashboard.quantityAndMinimum', {
-              quantity: format.quantity(quantity, product.unit),
-              minimum: format.quantity(minimumStock, product.unit),
-            })}
-          />
-          <StockAlertBadge alert={reason} />
+          <div className="min-w-0 space-y-2 wrap-anywhere">
+            <div>
+              <TextLink isRowName to={`/stock/${item.product.id}`}>
+                {item.product.name}
+              </TextLink>
+            </div>
+            <StockLevel {...item} />
+          </div>
+          <div className="flex flex-col items-end gap-1.5 text-right tabular-nums">
+            <span>{format.quantity(item.quantity, item.product.unit)}</span>
+            <StockAlertBadge alert={item.alert} />
+          </div>
         </>
       )}
     </ShortList>
@@ -115,17 +124,21 @@ export function RecentMovements({ locationId }: AtLocation) {
       {({ product, locationName, quantityChange, postedAt, transaction }) => (
         <>
           <Lines
-            main={<TextLink to={`/stock/${product.id}`}>{product.name}</TextLink>}
+            main={
+              <TextLink isRowName to={`/stock/${product.id}`}>
+                {product.name}
+              </TextLink>
+            }
             extra={
               <>
-                {t(`movements.types.${transaction.type}`)} · {locationName}
-                <time dateTime={postedAt} className="block">
-                  {format.dateTime(postedAt)}
-                </time>
+                {t(`movements.types.${transaction.type}`)} · {locationName} ·{' '}
+                <time dateTime={postedAt}>{format.dateTime(postedAt)}</time>
               </>
             }
           />
-          <span className="text-right">{format.change(quantityChange, product.unit)}</span>
+          <span className="shrink-0 text-right tabular-nums">
+            {format.change(quantityChange, product.unit)}
+          </span>
         </>
       )}
     </ShortList>
@@ -150,17 +163,19 @@ export function RecentTrades({ kind, locationId }: AtLocation & { kind: TradeKin
       {({ id, reference, contact, date, location, total }) => (
         <>
           <Lines
-            main={<TextLink to={`${path}/${id}`}>{reference}</TextLink>}
+            main={
+              <TextLink isRowName to={`${path}/${id}`}>
+                {reference}
+              </TextLink>
+            }
             extra={
               <>
-                {[contact?.name, location.name].filter(Boolean).join(' · ')}
-                <time dateTime={date} className="block">
-                  {format.day(date)}
-                </time>
+                {[contact?.name, location.name].filter(Boolean).join(' · ')} ·{' '}
+                <time dateTime={date}>{format.day(date)}</time>
               </>
             }
           />
-          <span className="text-right">{format.price(total)}</span>
+          <span className="shrink-0 text-right tabular-nums">{format.price(total)}</span>
         </>
       )}
     </ShortList>

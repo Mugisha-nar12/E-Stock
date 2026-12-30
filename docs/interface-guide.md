@@ -38,6 +38,8 @@ Colours are named tokens in `apps/web/src/index.css`. Use the names, such as `bg
 | `DataList`                                          | A table that becomes cards on phones                                |
 | `Pagination`                                        | Moves through a long list. The page number stays in the address.    |
 | `StatusBadge`, `StatusField`                        | Shows or sets whether a record is in use                            |
+| `BackLink`                                          | Leads from a page to the list it belongs to                         |
+| `StockLevel`                                        | A bar that compares a quantity with the minimum stock               |
 | `EditButton`                                        | The edit action of one row, named after its record                  |
 | `ConfirmDialog`                                     | Asks before an action that cannot be undone                         |
 | `NoAccess`                                          | Replaces a page that the role does not allow                        |
@@ -46,12 +48,24 @@ Colours are named tokens in `apps/web/src/index.css`. Use the names, such as `bg
 | `DateField`                                         | A date that applies as soon as it is complete                       |
 | `TextAreaField`                                     | A form field for a few sentences                                    |
 
+`TextLink` is underlined. Use `isRowName` for the name of a row in a list, where many underlines are
+hard to read.
+
+## Drawings
+
+`StockFigure`, beside the sign-in form on wide screens, is the only drawing. It follows the rules of
+[Hairline](https://github.com/lucasmarkes/hairline): thin lines, no fills or glows, one bright crate,
+and motion only when the pointer moves. Screens where people work get no decoration.
+
 ## Layout
 
 - Design for a 360-pixel phone first, then widen.
 - Below 768 pixels, navigation is in a menu. From 768 pixels, it is a sidebar of icons that can be
   opened. From 1024 pixels, the sidebar is always open.
-- Buttons and links in menus are at least 44 pixels tall.
+- The menu groups pages by job. Put a new page in the group it belongs to.
+- Buttons and links in menus are at least 44 pixels tall on touch screens. With a mouse, menu links and
+  the buttons in table rows are smaller, so that more fits on the screen.
+- Give a column of numbers `isNumeric`, so that they line up on the right.
 - Tables become cards on phones, and stay tables on paper.
 - Hide what only works on a screen with `print:hidden`. Use `useIsPrinting` when paper needs other
   content, such as every row of a long list.
