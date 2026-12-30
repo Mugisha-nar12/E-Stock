@@ -18,7 +18,9 @@
     "typecheck": "pnpm build:contracts && pnpm --recursive typecheck",
     "test": "pnpm build:contracts && pnpm --recursive test",
     "test:e2e": "pnpm --filter @e-stock/web test:e2e",
-    "db:migrate": "pnpm --filter @e-stock/api db:migrate"
+    "db:migrate": "pnpm --filter @e-stock/api db:migrate",
+    "db:backup": "node apps/api/scripts/database-copy.ts backup",
+    "db:restore": "node apps/api/scripts/database-copy.ts restore"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
