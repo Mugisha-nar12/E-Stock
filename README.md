@@ -3,10 +3,11 @@
 E-Stock helps a business manage products, stock, locations, purchases and sales from one place.
 It is built for several companies, each with its own locations and users.
 
-**Status:** Stage 7 of 9. People can create an account, set up companies, invite users, record their
+**Status:** Stage 8 of 9. People can create an account, set up companies, invite users, record their
 locations, categories and products, keep stock at each location, transfer it between locations,
-record purchases and sales, see what is low or out of stock, and print or download reports. Stage 8
-tests everything together and prepares a first real use.
+record purchases and sales, see what is low or out of stock, and print or download reports. The app is
+ready for a first try with a real business: follow [these steps](docs/pilot-checklist.md). Stage 9
+improves it with what you find.
 
 ## What you need
 
@@ -68,6 +69,27 @@ If port 5432 is already in use, change `POSTGRES_PORT` in `.env`, and use the sa
 If Docker says that port 1025 is not available, change `MAIL_PORT` in `.env`, for example to 21025,
 and use the same port in `SMTP_URL`. Apple's iPhone software for Windows often uses 1025.
 
+## Back up your data
+
+The database is only on your computer, so make a backup every day that you use the app:
+
+```powershell
+pnpm db:backup
+```
+
+This saves a file in the `backups` folder. Copy it to a USB drive or another computer too. It
+contains all business data, so keep it private.
+
+To test a backup, restore it. This makes a separate copy, and the app keeps using its own database:
+
+```powershell
+pnpm db:restore backups/<name of the file>
+```
+
+To go back to a backup, stop the app and run the same command with `--replace` at the end. What you
+entered after the backup is then no longer in the app. The database from before stays on the
+computer under another name, and the command shows that name.
+
 ## AI suggestions (optional)
 
 After creating a company, its Owner gets suggestions for categories and locations. They come from
@@ -98,9 +120,10 @@ GitHub runs all of these on every pull request.
 
 ## Where things are
 
-| Folder               | Contents                                                                         |
-| -------------------- | -------------------------------------------------------------------------------- |
-| `apps/api`           | NestJS API, Prisma schema and migrations                                         |
-| `apps/web`           | React web app                                                                    |
-| `packages/contracts` | Request and response rules shared by the API and the web app                     |
-| `docs`               | [Architecture](docs/architecture.md), [interface guide](docs/interface-guide.md) |
+| Folder               | Contents                                                                                                                                                                      |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `apps/api`           | NestJS API, Prisma schema and migrations                                                                                                                                      |
+| `apps/web`           | React web app                                                                                                                                                                 |
+| `packages/contracts` | Request and response rules shared by the API and the web app                                                                                                                  |
+| `deploy`             | Setup of the web server                                                                                                                                                       |
+| `docs`               | [Architecture](docs/architecture.md), [interface guide](docs/interface-guide.md), [running on a server](docs/running-on-a-server.md), [steps to try](docs/pilot-checklist.md) |
