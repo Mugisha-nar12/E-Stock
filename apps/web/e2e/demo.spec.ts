@@ -12,7 +12,7 @@ async function openDemo(page: Page, email: string) {
   await page.goto('/sign-in');
   await signIn(page, email, DEMO_PASSWORD);
   const dashboard = page.getByRole('heading', { name: 'Dashboard' });
-  const shops = page.getByRole('button', { name: /^Open/ });
+  const shops = page.getByRole('button', { name: /^Open Umurava/ });
   await expect(dashboard.or(shops.last())).toBeVisible();
   if (await shops.last().isVisible()) {
     await shops.last().click();
