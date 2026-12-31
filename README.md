@@ -69,6 +69,11 @@ If port 5432 is already in use, change `POSTGRES_PORT` in `.env`, and use the sa
 If Docker says that port 1025 is not available, change `MAIL_PORT` in `.env`, for example to 21025,
 and use the same port in `SMTP_URL`. Apple's iPhone software for Windows often uses 1025.
 
+## Show a demo
+
+While the app runs, open a second window and run `pnpm demo`. It adds an example shop with products,
+stock, purchases and sales. [This guide](docs/demo.md) has the accounts and a tour of ten minutes.
+
 ## Back up your data
 
 The database is only on your computer, so make a backup every day that you use the app:
@@ -120,10 +125,10 @@ GitHub runs all of these on every pull request.
 
 ## Where things are
 
-| Folder               | Contents                                                                                                                                                                      |
-| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `apps/api`           | NestJS API, Prisma schema and migrations                                                                                                                                      |
-| `apps/web`           | React web app                                                                                                                                                                 |
-| `packages/contracts` | Request and response rules shared by the API and the web app                                                                                                                  |
-| `deploy`             | Setup of the web server                                                                                                                                                       |
-| `docs`               | [Architecture](docs/architecture.md), [interface guide](docs/interface-guide.md), [running on a server](docs/running-on-a-server.md), [steps to try](docs/pilot-checklist.md) |
+| Folder               | Contents                                                                                                                                                                                            |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `apps/api`           | NestJS API, Prisma schema and migrations                                                                                                                                                            |
+| `apps/web`           | React web app                                                                                                                                                                                       |
+| `packages/contracts` | Request and response rules shared by the API and the web app                                                                                                                                        |
+| `deploy`             | Setup for a server                                                                                                                                                                                  |
+| `docs`               | [Architecture](docs/architecture.md), [interface guide](docs/interface-guide.md), [demo](docs/demo.md), [running on a server](docs/running-on-a-server.md), [steps to try](docs/pilot-checklist.md) |

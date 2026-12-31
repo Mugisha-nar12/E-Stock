@@ -1,0 +1,10 @@
+**/node_modules
+**/dist
+**/test-results
+**/playwright-report
+.git
+backups
+deploy/backups
+**/.env
+**/.env.*
+!.env.example
