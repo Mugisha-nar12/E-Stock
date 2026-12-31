@@ -6,6 +6,7 @@
     "experimentalDecorators": true,
     "emitDecoratorMetadata": true,
     "noEmit": true,
+    "rewriteRelativeImportExtensions": true,
     "lib": ["ES2024", "ESNext.Temporal"],
     "types": ["node"]
   },

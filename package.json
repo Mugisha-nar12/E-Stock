@@ -19,6 +19,7 @@
     "test": "pnpm build:contracts && pnpm --recursive test",
     "test:e2e": "pnpm --filter @e-stock/web test:e2e",
     "db:migrate": "pnpm --filter @e-stock/api db:migrate",
+    "demo": "node apps/api/scripts/demo/create-demo.ts",
     "db:backup": "node apps/api/scripts/database-copy.ts backup",
     "db:restore": "node apps/api/scripts/database-copy.ts restore"
   },
